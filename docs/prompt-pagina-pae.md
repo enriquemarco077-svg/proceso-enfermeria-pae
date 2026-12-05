@@ -24,6 +24,8 @@ Si un código, una etiqueta o una página no está verificado en estos libros, l
 
 ## 4. Entrada: el contexto del paciente
 
+> **Actualización 5 dic 2026 (§14):** la entrada ya no es esta pantalla de contexto. Ahora hay UNA SOLA PREGUNTA — «¿Cómo es tu paciente? ¿Qué tiene?» — y la página arma los PAE sola. Lo que sigue queda como referencia de lo que antes se pedía a mano y de cómo se llena ahora automáticamente el vaciado.
+
 Primero, una sola pantalla de contexto, con encabezado: alumno, semestre y grupo.
 
 Hoja de Vaciado de Datos UAA, en 4 columnas:
@@ -35,6 +37,8 @@ Hoja de Vaciado de Datos UAA, en 4 columnas:
 El contexto se escribe una vez y se hereda a los 1-10 PAE. Se puede volver atrás y editarlo sin perder lo ya armado. Autoguardado local en el navegador.
 
 ## 5. Cómo se sugieren los diagnósticos: por palabras clave, con ranking
+
+> **Actualización 5 dic 2026 (§14):** el usuario ya no marca palabras clave ni elige cuántos PAE antes de ver nada: solo describe el caso y la página aplica este mismo ranking y la priorización de §14. El buscador por palabras clave sigue existiendo en la revisión, para cambiar un diagnóstico a mano.
 
 - El usuario marca o escribe palabras clave y datos del vaciado (por ejemplo: dolor, fiebre, disnea).
 - La página ordena los diagnósticos NANDA por cuántos hallazgos explican, de más a menos, solo con el catálogo verificado 2024-2026, en español.
@@ -67,9 +71,9 @@ Todo bajo un solo contexto. La página debe avisar, no dejar pasar, cuando:
 
 La página empieza vacía, sin ningún caso ni ejemplo precargado: el estudiante escribe el contexto de su propio paciente desde cero. Para los PAE nuevos la página debe armarlos con códigos y páginas vigentes 2024-2026, coherencia datos → diagnóstico → NOC → NIC, fundamento con fuente oficial, y sin inconsistencias.
 
-## 8. Recorrido: 5 etapas, vista previa en vivo
+## 8. Recorrido: 3 etapas, vista previa en vivo
 
-Un solo recorrido visible: valoración → diagnóstico → planificación → ejecución → evaluación. El usuario siempre ve en qué etapa está, puede volver atrás sin perder nada, y ve una vista previa en vivo del PAE mientras trabaja. El recorrido se repite por cada PAE (1 a 10), sin volver a escribir el contexto.
+Un solo recorrido visible: describir al paciente → revisar y editar los PAE → revisar y exportar. El usuario siempre ve en qué etapa está, puede volver atrás sin perder nada, y ve una vista previa en vivo del PAE mientras trabaja. El recorrido se repite por cada PAE (1 a 10), sin volver a escribir el contexto.
 
 ## 9. Exportar: Word y PDF, en los formatos de Enrique
 
@@ -121,3 +125,15 @@ Todo esto tiene que estar en una página de GitHub, lo más completa posible y b
 ## 13. Cómo se sabrá que quedó bien
 
 Prueba de aceptación: con datos coherentes de un paciente, la página sugiere diagnósticos verificados en los libros 2024-2026, con página/código/clase correctos, y permite armar PAE completos y coherentes, cada uno con su NOC, indicador, Likert, NIC, fundamento con fuente oficial, actividades por Orem y evaluación. Luego, exportar en Word y en PDF y comprobar que las tablas, el encabezado y la nota de página y código salen como en los formatos UAA que dio Enrique. No hay ningún caso precargado: la página empieza vacía.
+
+## 14. Cambio del 5 dic 2026: flujo AUTOMÁTICO (pedido de Enrique)
+
+Enrique pidió que la página fuera automática: «yo simplemente te voy a dar como un caso y a partir de ese caso tú solo sin que yo te ponga nada me tienes que armar los procesos en base a un algoritmo que los priorice como está ahí, o sea me pides demasiados datos, yo solamente simplemente tiene que estar una pregunta para así decirlo de cómo es tu paciente o qué tiene tu paciente y a partir de ahí describir, no sé dolor de cabeza, tú me das los [PAE] no yo te los doy a ti». Ejemplo suyo: escribir «tiene dolor de cabeza, tiene sangrado, etc.» y que los PAE se prioricen automáticamente.
+
+El flujo cambió así:
+
+- **Entrada: UNA SOLA PREGUNTA**, grande y al centro: «¿Cómo es tu paciente? ¿Qué tiene?» — un solo cuadro de texto donde describe el caso con sus palabras, en renglones o en párrafo. Debajo, solo un selector «¿Cuántos PAE quieres? Automático (recomendado, hasta 5) / 1 a 10» y los datos de la hoja (alumno, semestre, grupo) como sección opcional y colapsada, que no bloquea nada. Un solo botón grande: «Armar mis PAE». Ya no se piden FCB/RACU/RAD/RDS, ni filas P/E/S, ni elegir diagnóstico, NOC, NIC ni cuántos PAE antes de generar. El encabezado y el vaciado siguen existiendo como salida en las hojas UAA, pero se llenan solos desde el caso y los datos opcionales.
+- **Algoritmo de priorización** (reutiliza `rankingNanda()` tal cual: puntos por coincidencia en etiqueta/definición/características/factores, con peso por campo y por rareza, más expansión de palabras relacionadas): (1) primero los que explican más hallazgos del caso, (2) en empate, primero los diagnósticos reales / enfocados en el problema, luego los de riesgo y luego promoción/síndrome, (3) sin repetir diagnósticos casi iguales (misma etiqueta o mismo dominio y clase). En modo Automático, los primeros hasta 5 con puntos > 0; si el usuario eligió un número, ese número, máximo 10. Si ningún diagnóstico puntúa, no se inventa nada: «No encontré un diagnóstico que explique lo que describiste, escribe más síntomas o datos».
+- **Por cada PAE generado:** NANDA con código, etiqueta, dominio, clase y página; PES con problema = etiqueta, etiología = primer factor relacionado o de riesgo que coincida con el caso (si ninguno coincide, el primer factor listado, marcado como revisable) y signos = las características definitorias que aparecen en el caso (si no hay ninguna, en blanco, no se inventa); NOC mejor por `sugerirNocNic()`, primer indicador, Likert inicial 2 y meta 4 editables con aviso de revisarlos; NIC mejor por `sugerirNocNic()`, sus 3 primeras actividades con Orem en «apoyo» por defecto y editable; **fundamento VACÍO con «Sin respaldo oficial verificado»** (nunca se inventa fundamento ni fuente); vaciado UAA llenado solo con el texto del caso (cada renglón, un dato significativo); y cada PAE muestra POR QUÉ se eligió (qué hallazgos explica y su puntaje).
+- **Revisión y edición:** la pantalla de revisión es el editor que ya existía: Enrique puede cambiar cualquier cosa a mano — otro diagnóstico, otro NOC/NIC, otra etiología, Likert, fundamento, actividades y Orem — y luego ir a Revisar y exportar (Word .docx y PDF por impresión), que siguen igual. Hay botón «Volver a generar» y enlace «Armarlo a mano» para quien quiera usar el buscador manual de antes, sin quitarle el modo automático, que es el principal.
+- **Verificación del cambio (5 dic 2026, ver `VERIFICACION-LOCAL.md`):** con «Paciente con dolor de cabeza intenso, sangrado nasal, mareo y náuseas» genera 5 PAE priorizados (primero 00400 Ansiedad excesiva, pág. 534 — sostiene dolor, intenso, mareo, nausea, 51.4 puntos); cada PAE trae NANDA + NOC + indicador + NIC + actividades, sin fundamento inventado; la vista previa UAA y la exportación a Word funcionan y contienen los códigos y páginas; cambiar un diagnóstico a mano sigue funcionando; con «asdf qwer» no genera PAE y avisa.
