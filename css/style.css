@@ -22,7 +22,6 @@ h3{font-size:1.05rem;color:var(--azul);margin:1.4rem 0 .4rem;border-bottom:1px s
 .status.error{background:#5b1414}
 .acciones-top{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
 .guardado{font-size:.9rem;color:#bfe3c6}
-.aviso-ejemplo{margin-top:12px;background:#fff3cd;color:#5b4300;border:2px solid #d9a400;border-radius:8px;padding:10px 12px}
 .btn{font:inherit;font-size:1rem;padding:10px 16px;border-radius:8px;border:1px solid transparent;cursor:pointer;min-height:44px}
 .btn-prim{background:var(--teal);color:#fff}
 .btn-prim:hover{background:#0a6564}
@@ -110,7 +109,6 @@ code{background:#eef2f5;padding:1px 5px;border-radius:4px}
 .hoja ul{margin:.2rem 0;padding-left:1.1rem}
 .hoja .vacio{color:#8a97a3}
 .hoja .sin-respaldo{color:var(--rojo);font-weight:700}
-.hoja .etiqueta-ejemplo{background:#fff3cd;border:1px solid #d9a400;padding:6px 8px;margin:8px 0;font-size:.9rem}
 /* ============ IMPRESIÓN: solo las hojas ============ */
 @media print{
   body{background:#fff}

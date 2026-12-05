@@ -69,7 +69,6 @@ function estadoVacio() {
     filasPES: [{ problema: '', etiologia: '', signos: '' }],
     numPaes: 1,
     paeActual: 0,
-    ejemplo: false,
     paes: [paeVacio()],
     paesGuardados: [] // PAE que sobran al reducir el número, por si se recuperan
   };
@@ -102,7 +101,9 @@ function cargarGuardado() {
     if (!raw) return false;
     var s = JSON.parse(raw);
     if (!s || !Array.isArray(s.paes) || !s.paes.length) return false;
+    if (s.ejemplo) { try { localStorage.removeItem(CLAVE_STORAGE); } catch (e) {} return false; }
     estado = Object.assign(estadoVacio(), s);
+    delete estado.ejemplo;
     return true;
   } catch (e) { return false; }
 }
@@ -258,144 +259,30 @@ function textoVaciadoCompleto() {
   return [estado.vaciado.fcb, estado.vaciado.racu, estado.vaciado.rad, estado.vaciado.rds].join('\n');
 }
 
-/* ================= Ejemplo de clase precargado =================
-   Paciente femenina 56 años, ERC en hemodiálisis (ejemplo de la clase de
-   Alexa Lilian Ponce Gómez, 7°A). SOLO es un ejemplo de formato: NO es la
-   respuesta correcta. Correcciones ya aplicadas contra los libros 2024-2026:
-   - 00213 Riesgo de traumatismo vascular NO existe: se usa 00248 (pág. 596).
-   - NOC 0601 Equilibrio hídrico pág. 467 (el ejemplo decía 468 para el
-     resultado; 468 es la página del indicador 060126).
-   - NOC 1909 Conducta de prevención de caídas pág. 225 (el ejemplo decía 252)
-     y su indicador 190918 también pág. 225 (el ejemplo decía 547).
-   - Indicador del PAE 4: 130018 "Muestra resiliencia" (el ejemplo lo etiquetó
-     mal como "Muestra resiliencia" con código 130013; 130013 es "Expresa que
-     la vida es digna de ser vivida").
-   Los fundamentos se copian tal cual del ejemplo de clase y quedan marcados
-   como "fuente citada en el ejemplo de clase, verificar". Los valores
-   inicial/meta de Likert NO venían en el ejemplo: se ponen 1→3 editables
-   (PAE 2: 4→5, porque su evaluación registrada fue 4 y la meta no puede ser
-   menor que lo ya alcanzado). */
-var EJEMPLO = {
-  alumno: 'Alexa Lilian Ponce Gómez', semestre: '7°', grupo: 'A',
-  vaciado: {
-    fcb: 'Paciente femenina\nEdad: 56 años\nEstado civil: Separada\nNacimiento: Zacatecas, actualmente residiendo en Aguascalientes\nReligión: Católica\nAlergias: Negadas\nAntecedentes heredofamiliares: Padres con ERC\nRed de apoyo: Hijos\nEstado emocional: Tristeza y desesperanza',
-    racu: 'FR: 14 rpm\nFC: 65 lpm\nSpO2: 95%\nT/A: 162/61 mmHg\nTemperatura: 36.0°\nPeso seco 46.5 kg, peso pre-HD 48.4 kg, ganancia 1.9 kg\nEliminación urinaria: Anuria\nSesiones de hemodiálisis: 3 veces por semana (martes, jueves y sábado), por 3 h\nAcude a nutrición pero no lleva dieta estricta\nPresencia de sequedad de la piel\nNeurológicamente íntegra\nSin edema ni palidez evidente',
-    rad: 'Se encuentra en la adultez (56 años)\nPresenta cambios en la vida cotidiana debido al tratamiento de hemodiálisis\nRefiere sentirse triste y desesperanzada',
-    rds: 'ERC diagnosticada hace 6 años\nDM diagnosticada hace 27 años en tratamiento con insulina\nHAS diagnosticada hace 7 años, con tratamiento a través de telmisartán, nifedipino y bisoprolol\n1 año de diálisis peritoneal y después HD desde hace 3 años\nAcceso: FAV braquiocefálica izquierda\nPresencia de catarata en ojo izquierdo'
-  },
-  filasPES: [
-    { problema: 'Riesgo de deterioro del equilibrio hidroelectrolítico', etiologia: 'Disfunción renal', signos: 'Anuria; ganancia de 1.9 kg entre sesiones; TA 162/61 mmHg' },
-    { problema: 'Riesgo de deterioro de la integridad tisular', etiologia: 'Multipunción en fístula arteriovenosa', signos: 'FAV braquiocefálica izquierda; sequedad de la piel' },
-    { problema: 'Riesgo de caídas en adultos', etiologia: 'Visión inadecuada desatendida', signos: 'Catarata en ojo izquierdo' },
-    { problema: 'Afrontamiento desadaptativo', etiologia: 'Deterioro de la resiliencia', signos: 'Frustración; tristeza y desesperanza' }
-  ],
-  paes: [
-    {
-      nandaCodigo: '00491', problema: 'Riesgo de deterioro del equilibrio hidroelectrolítico', etiologia: 'Disfunción renal', signos: '',
-      nocCodigo: '0601', escalaElegida: 0, indicadores: [{ codigo: '060126', inicial: 1, meta: 3 }],
-      nicCodigo: '2110',
-      actividades: [
-        { texto: 'Utilizar técnicas estériles para lavar y cebar los tubos arteriales, los venosos y el hemofiltro con solución salina heparinizada, y para conectar a otros tubos, según sea necesario', orem: 'total' },
-        { texto: 'Extraer todas las burbujas de aire del sistema de hemofiltración', orem: 'total' },
-        { texto: 'Administrar una dosis de carga de heparina siguiendo el protocolo o la orden del médico', orem: 'total' },
-        { texto: 'Utilizar técnicas estériles para iniciar el acceso venoso y arterial, según el protocolo', orem: 'total' },
-        { texto: 'Fijar las conexiones y los tubos de forma segura', orem: 'total' },
-        { texto: 'Determinar los signos vitales y el peso basal del paciente', orem: 'parcial' },
-        { texto: 'Determinar y registrar la función hemodinámica del paciente', orem: 'parcial' },
-        { texto: 'Monitorizar la velocidad de ultrafiltración', orem: 'parcial' },
-        { texto: 'Monitorizar si en el sistema de hemofiltración hay fugas en las conexiones y coágulos en el filtro o en los tubos', orem: 'parcial' },
-        { texto: 'Monitorizar los parámetros multisistémicos del paciente', orem: 'parcial' },
-        { texto: 'Explicar el procedimiento al paciente', orem: 'apoyo' },
-        { texto: 'Enseñar al paciente/familia las precauciones que se deben tomar después del tratamiento', orem: 'apoyo' },
-        { texto: 'Explicar al paciente sobre los signos de alarma', orem: 'apoyo' }
-      ],
-      fundamento: 'En la enfermedad renal crónica puede cursar con trastornos hidroelectrolíticos y complicaciones como sobrecarga de volumen, hipercalemia, acidosis metabólica e hipertensión, es por ello que la terapia de sustitución renal es una intervención ideal para prevenir el desequilibrio hidroelectrolítico.',
-      fuenteNombre: 'IMSS, GPC Prevención, diagnóstico y tratamiento de la enfermedad renal crónica, 2019 (fuente citada en el ejemplo de clase, verificar)',
-      fuenteEnlace: '', sinRespaldo: false,
-      evalFecha: '2026-11-05', evalHora: '09:00', evalLk: '1'
-    },
-    {
-      nandaCodigo: '00248', problema: 'Riesgo de deterioro de la integridad tisular', etiologia: 'Multipunción en fístula arteriovenosa', signos: '',
-      nocCodigo: '1101', escalaElegida: 0, indicadores: [{ codigo: '110113', inicial: 4, meta: 5 }],
-      nicCodigo: '4240',
-      actividades: [
-        { texto: 'Realizar hemostasia mediante compresión suave en el sitio de punción después de retirar las agujas de hemodiálisis', orem: 'total' },
-        { texto: 'Limpiar y desinfectar el sitio de punción de la fístula arteriovenosa utilizando técnica aséptica', orem: 'total' },
-        { texto: 'Realizar la punción de la fístula arteriovenosa para iniciar el tratamiento de hemodiálisis, utilizando técnica aséptica y siguiendo el protocolo institucional', orem: 'total' },
-        { texto: 'Comprobar si en el lugar de acceso hay eritema, edema, calor, drenaje, hemorragia, hematoma y disminución de la sensibilidad', orem: 'parcial' },
-        { texto: 'Comprobar la permeabilidad de la fístula AV a intervalos frecuentes (palpar si hay frémito y auscultar la presencia de un soplo)', orem: 'parcial' },
-        { texto: 'Enseñar al paciente a evitar la compresión mecánica del lugar de acceso periférico', orem: 'apoyo' },
-        { texto: 'Enseñar al paciente a cuidar el lugar de acceso de diálisis', orem: 'apoyo' },
-        { texto: 'Evitar la venopunción y la medición de la presión arterial en la extremidad de acceso periférico', orem: 'apoyo' }
-      ],
-      fundamento: 'La fístula arteriovenosa es el acceso definitivo que permite el intercambio de sangre entre el paciente y la máquina de hemodiálisis. Por eso el mantenimiento del acceso para diálisis, la vigilancia de frémito y soplo y la educación sobre su cuidado reducen el riesgo de complicaciones durante el tratamiento y favorecen el autocuidado en casa.',
-      fuenteNombre: 'IMSS, GPD Procedimiento para otorgar terapias de diálisis peritoneal y hemodiálisis en Unidades Médicas Hospitalarias de Segundo Nivel de Atención (fuente citada en el ejemplo de clase, verificar)',
-      fuenteEnlace: '', sinRespaldo: false,
-      evalFecha: '2026-11-05', evalHora: '09:00', evalLk: '4'
-    },
-    {
-      nandaCodigo: '00303', problema: 'Riesgo de caídas en adultos', etiologia: 'Visión inadecuada desatendida', signos: '',
-      nocCodigo: '1909', escalaElegida: 0, indicadores: [{ codigo: '190918', inicial: 1, meta: 3 }],
-      nicCodigo: '6490',
-      actividades: [
-        { texto: 'Disponer barandillas y pasamanos visibles', orem: 'total' },
-        { texto: 'Disponer muebles firmes que no se caigan si se utilizan como apoyo', orem: 'total' },
-        { texto: 'Evitar la presencia de objetos desordenados en la superficie del suelo', orem: 'total' },
-        { texto: 'Mantener las barandillas de la cama elevadas cuando el paciente permanezca acostado', orem: 'total' },
-        { texto: 'Colocar la cama mecánica en la posición más baja', orem: 'total' },
-        { texto: 'Bloquear las ruedas de las sillas, camas o camilla en la transferencia', orem: 'total' },
-        { texto: 'Evaluar la marcha, el equilibrio y el cansancio al deambular', orem: 'parcial' },
-        { texto: 'Colocar los objetos al alcance de la mano', orem: 'parcial' },
-        { texto: 'Valorar la presencia de mareos, debilidad o hipotensión después de la hemodiálisis', orem: 'parcial' },
-        { texto: 'Orientar al paciente durante la movilización debido a la disminución de la agudeza visual', orem: 'parcial' },
-        { texto: 'Proporcionar apoyo físico durante la marcha para evitar tropiezos y caídas', orem: 'parcial' },
-        { texto: 'Enseñar a utilizar un bastón, un andador, según corresponda', orem: 'apoyo' },
-        { texto: 'Informar sobre los factores de riesgo que contribuyen a las caídas y las formas de reducir dichos riesgos', orem: 'apoyo' },
-        { texto: 'Ayudar a identificar y modificar los peligros del hogar', orem: 'apoyo' },
-        { texto: 'Enseñar al paciente a levantarse lentamente de la cama o de la silla', orem: 'apoyo' },
-        { texto: 'Instruir al paciente y familiares sobre los factores de riesgo', orem: 'apoyo' }
-      ],
-      fundamento: 'El envejecimiento aumenta la prevalencia de enfermedades que son factores de riesgo de caídas, consideradas el tercer evento adverso más notificado por la Joint Commission International; entre esos factores están los problemas de visión y la falta de seguridad del entorno, por lo que requiere precauciones especiales para prevenir caídas.',
-      fuenteNombre: 'Revista de enfermería: Paciente ambulatorio y hospitalizado, estado actual de la evidencia para la prevención de caídas, 2020 (fuente citada en el ejemplo de clase, verificar)',
-      fuenteEnlace: '', sinRespaldo: false,
-      evalFecha: '2026-11-05', evalHora: '09:00', evalLk: '1'
-    },
-    {
-      nandaCodigo: '00405', problema: 'Afrontamiento desadaptativo', etiologia: 'Deterioro de la resiliencia', signos: 'Frustración y desesperanza',
-      nocCodigo: '1300', escalaElegida: 0, indicadores: [{ codigo: '130018', inicial: 1, meta: 3 }],
-      nicCodigo: '5270',
-      actividades: [
-        { texto: 'Permanecer con la persona y proporcionar sentimientos de seguridad durante los períodos de más ansiedad', orem: 'total' },
-        { texto: 'Garantizar la intimidad y la confidencialidad', orem: 'total' },
-        { texto: 'Escuchar atentamente las preocupaciones, los pensamientos, los sentimientos y las creencias', orem: 'parcial' },
-        { texto: 'Favorecer la conversación o el llanto como medio de expresar y liberar la respuesta emocional', orem: 'parcial' },
-        { texto: 'Proporcionar ayuda en la toma de decisiones', orem: 'parcial' },
-        { texto: 'Proporcionar apoyo durante la negación, ira, negociación y aceptación de las fases del duelo', orem: 'parcial' },
-        { texto: 'Enseñar técnicas de relajación y respiración para disminuir la ansiedad', orem: 'apoyo' },
-        { texto: 'Orientar sobre estrategias para afrontar los cambios en su estilo de vida derivados de la hemodiálisis', orem: 'apoyo' },
-        { texto: 'Fomentar el uso de redes de apoyo familiar y social', orem: 'apoyo' },
-        { texto: 'Enseñar estrategias para afrontar el estrés relacionado con las sesiones de hemodiálisis', orem: 'apoyo' }
-      ],
-      fundamento: 'La enfermedad renal crónica es una patología progresiva e infradiagnosticada en sus primeros estadios y que va a necesitar un tratamiento renal sustitutivo en estadios avanzados, siendo el más utilizado la diálisis. Esto va a provocar un fuerte impacto en el bienestar psicosocial de los pacientes, con repercusión en su calidad de vida; es por eso que el apoyo emocional es una intervención fundamental en estos pacientes.',
-      fuenteNombre: 'Revista: Aspectos psicosociales del paciente en diálisis. Una revisión bibliográfica, 2022 (fuente citada en el ejemplo de clase, verificar)',
-      fuenteEnlace: '', sinRespaldo: false,
-      evalFecha: '2026-11-05', evalHora: '09:00', evalLk: '1'
-    }
-  ]
-};
-function cargarEjemplo() {
-  if (estado.paes.some(function (p) { return p.nandaCodigo || p.fundamento; }) &&
-      !confirm('Esto reemplaza lo que llevas armado con el ejemplo de clase. ¿Continuar?')) return;
-  estado.alumno = EJEMPLO.alumno; estado.semestre = EJEMPLO.semestre; estado.grupo = EJEMPLO.grupo;
-  estado.vaciado = JSON.parse(JSON.stringify(EJEMPLO.vaciado));
-  estado.filasPES = JSON.parse(JSON.stringify(EJEMPLO.filasPES));
-  estado.numPaes = 4; estado.paeActual = 0; estado.ejemplo = true;
-  estado.paes = JSON.parse(JSON.stringify(EJEMPLO.paes));
-  estado.paesGuardados = [];
-  palabrasMarcadas = new Set();
-  guardar(); renderTodo(); mostrarPaso(4);
-  $('avisoEjemplo').hidden = false;
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+/* ================= Resolución por catálogo =================
+   Todo sale únicamente del catálogo verificado 2024-2026 en data/.
+   No hay casos precargados ni anulaciones: si un código no está
+   en el catálogo, no se ofrece. */
+function nandaResuelto(pae, cat) {
+  var mapa = (cat || porCodigo).nanda;
+  return mapa[pae.nandaCodigo] || null;
+}
+function nocResuelto(pae, cat) {
+  var mapa = (cat || porCodigo).noc;
+  return mapa[pae.nocCodigo] || null;
+}
+function nicResuelto(pae, cat) {
+  var mapa = (cat || porCodigo).nic;
+  return mapa[pae.nicCodigo] || null;
+}
+function indicadorResuelto(ind, nocRes) {
+  var info = null;
+  if (nocRes && nocRes.indicadores) info = nocRes.indicadores.find(function (x) { return x.codigo === ind.codigo; });
+  return {
+    codigo: ind.codigo,
+    etiqueta: (info && info.etiqueta) || '',
+    pagina_libro: info ? info.pagina_libro : null
+  };
 }
 
 /* ================= Navegación ================= */
@@ -453,7 +340,7 @@ function renderNumPaes() {
   $('inNumPaes').value = estado.numPaes;
   var lista = $('listaPaes');
   lista.innerHTML = estado.paes.map(function (p, i) {
-    var d = porCodigo.nanda[p.nandaCodigo];
+    var d = nandaResuelto(p, porCodigo);
     return '<div><strong>PAE ' + (i + 1) + ':</strong> ' +
       (d ? esc(d.etiqueta) + ' (' + esc(d.codigo) + ')' : '<span class="vacio">sin diagnóstico todavía</span>') +
       '</div>';
@@ -602,7 +489,7 @@ function renderEditorPae() {
   renderResultadosNanda();
   renderListaNandaDirecta();
   // (b) Diagnóstico elegido
-  var d = porCodigo.nanda[pae.nandaCodigo];
+  var d = nandaResuelto(pae);
   $('tarjetaNanda').innerHTML = d
     ? '<div class="tarjeta"><h4>' + esc(d.codigo) + ' · ' + esc(d.etiqueta) + '</h4>' +
       '<p>Dominio ' + d.dominio_num + ' ' + esc(d.dominio) + ' · Clase ' + esc(d.clase_num != null ? d.clase_num : d.clase) + ' ' + esc(d.clase) + ' · pág. ' + esc(d.pagina_libro) + ' · ' + esc(d.tipo || d.estado_diagnostico || '') + '</p>' +
@@ -633,7 +520,7 @@ function renderEditorPae() {
 }
 function renderEvalLk(pae) {
   var sel = $('inEvalLk');
-  var noc = porCodigo.noc[pae.nocCodigo];
+  var noc = nocResuelto(pae);
   var etiquetas = etiquetasEscala(noc, pae.escalaElegida);
   sel.innerHTML = '<option value="">— sin registrar —</option>' +
     [1, 2, 3, 4, 5].map(function (v) {
@@ -664,7 +551,7 @@ function renderNoc(pae) {
     b.addEventListener('click', function () { elegirNoc(b.dataset.elegirNoc); });
   });
   renderResultadosNoc();
-  var noc = porCodigo.noc[pae.nocCodigo];
+  var noc = nocResuelto(pae);
   if (!noc) {
     $('tarjetaNoc').innerHTML = '<div class="sin-elegir">Aún no elegiste resultado NOC.</div>';
     $('indicadoresNoc').innerHTML = '';
@@ -690,8 +577,9 @@ function renderNoc(pae) {
   ind.innerHTML = '<h4>Indicadores (marca los que vas a medir)</h4>' +
     noc.indicadores.map(function (i) {
       var sel = pae.indicadores.find(function (x) { return x.codigo === i.codigo; });
+      var resInd = indicadorResuelto(sel || i, noc);
       var etiquetas = etiquetasEscala(noc, pae.escalaElegida);
-      return '<div class="indicador"><label class="check"><input type="checkbox" data-ind="' + esc(i.codigo) + '"' + (sel ? ' checked' : '') + '> <strong>' + esc(i.codigo) + ' ' + esc(i.etiqueta) + '</strong> · pág. ' + esc(i.pagina_libro) + '</label>' +
+      return '<div class="indicador"><label class="check"><input type="checkbox" data-ind="' + esc(i.codigo) + '"' + (sel ? ' checked' : '') + '> <strong>' + esc(i.codigo) + ' ' + esc(resInd.etiqueta) + '</strong> · pág. ' + esc(resInd.pagina_libro) + '</label>' +
         (sel ? '<div class="grid3">' +
           '<label>Inicial (1–5)<select data-ind-inicial="' + esc(i.codigo) + '">' + [1, 2, 3, 4, 5].map(function (v) {
             return '<option value="' + v + '"' + (sel.inicial === v ? ' selected' : '') + '>' + v + ' — ' + esc(etiquetas[v - 1] || '') + '</option>';
@@ -758,7 +646,7 @@ function renderNic(pae) {
     b.addEventListener('click', function () { elegirNic(b.dataset.elegirNic); });
   });
   renderResultadosNic();
-  var nic = porCodigo.nic[pae.nicCodigo];
+  var nic = nicResuelto(pae);
   if (!nic) {
     $('tarjetaNic').innerHTML = '<div class="sin-elegir">Aún no elegiste intervención NIC.</div>';
     $('actividadesNic').innerHTML = '';
@@ -783,7 +671,7 @@ function renderNic(pae) {
         '</div>';
     }).join('') +
     (pae.actividades.filter(function (a) { return nic.actividades.indexOf(a.texto) === -1; }).length
-      ? '<h4>Actividades del ejemplo de clase (no están en la lista del libro tal cual; revísalas)</h4>' +
+      ? '<h4>Actividades fuera de la lista del libro (revísalas)</h4>' +
         pae.actividades.filter(function (a) { return nic.actividades.indexOf(a.texto) === -1; }).map(function (a, i) {
           return '<div class="actividad"><span class="texto">' + esc(a.texto) + '</span>' +
             '<select data-act-extra-orem="' + i + '" aria-label="Sistema Orem">' +
@@ -914,7 +802,7 @@ function lineasALista(texto) {
   return '<ul>' + lineas.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>';
 }
 function frasePES(pae) {
-  var d = porCodigo.nanda[pae.nandaCodigo];
+  var d = nandaResuelto(pae);
   var esRiesgo = d && ((d.tipo || '').indexOf('riesgo') !== -1);
   var frase = (pae.problema || '—') + ' relacionado con ' + (pae.etiologia || '—');
   if (!esRiesgo && pae.signos) frase += ', como lo demuestra ' + pae.signos;
@@ -922,7 +810,7 @@ function frasePES(pae) {
 }
 /* Variante de frasePES que recibe el mapa de catálogos (para construirDocumentoWord). */
 function frasePESCon(pae, cat) {
-  var d = cat.nanda[pae.nandaCodigo];
+  var d = nandaResuelto(pae, cat);
   var esRiesgo = d && ((d.tipo || '').indexOf('riesgo') !== -1);
   var frase = (pae.problema || '—') + ' relacionado con ' + (pae.etiologia || '—');
   if (!esRiesgo && pae.signos) frase += ', como lo demuestra ' + pae.signos;
@@ -935,28 +823,26 @@ function renderHojas() {
   }).join('');
   $('hojaVaciado').innerHTML = '<div class="hoja">' + encabezadoHtml() +
     '<h2>Hoja de Vaciado de Datos</h2>' + alumnoHtml() +
-    (estado.ejemplo ? '<div class="etiqueta-ejemplo"><strong>Ejemplo de clase, no es la respuesta correcta:</strong> verifica cada código, página y fundamento con tu libro y tu docente.</div>' : '') +
     '<table><tr><th style="width:46%">Datos significativos (FCB / RACU / RAD / RDS)</th><th style="width:18%">Problema (P)<br>(etiqueta diagnóstica)</th><th style="width:18%">Etiología (E)<br>(F. relacionados, F. riesgo, condiciones asociadas, población en riesgo)</th><th style="width:18%">Signos y síntomas (S)<br>(características definitorias)</th></tr>' +
     '<tr><td><strong>FCB</strong>' + lineasALista(estado.vaciado.fcb) + '<strong>RACU</strong>' + lineasALista(estado.vaciado.racu) + '<strong>RAD</strong>' + lineasALista(estado.vaciado.rad) + '<strong>RDS</strong>' + lineasALista(estado.vaciado.rds) + '</td>' +
     '<td colspan="3" style="padding:0;border:none"><table style="margin:0;width:100%">' + (filas || '<tr><td colspan="3"><span class="vacio">Sin filas P / E / S todavía</span></td></tr>') + '</table></td></tr></table>' +
     '</div>';
   // --- Hojas de Planeación (una por PAE) ---
   $('hojasPlaneacion').innerHTML = estado.paes.map(function (pae, i) {
-    var d = porCodigo.nanda[pae.nandaCodigo];
-    var noc = porCodigo.noc[pae.nocCodigo];
-    var nic = porCodigo.nic[pae.nicCodigo];
+    var d = nandaResuelto(pae);
+    var noc = nocResuelto(pae);
+    var nic = nicResuelto(pae);
     var etiquetas = etiquetasEscala(noc, pae.escalaElegida);
     var porOrem = { total: [], parcial: [], apoyo: [] };
     pae.actividades.forEach(function (a) { if (porOrem[a.orem]) porOrem[a.orem].push(a.texto); });
     var indHtml = pae.indicadores.map(function (ind) {
-      var info = noc ? noc.indicadores.find(function (x) { return x.codigo === ind.codigo; }) : null;
+      var info = noc ? indicadorResuelto(ind, noc) : null;
       return '<div><strong>' + esc(ind.codigo) + ' ' + esc(info ? info.etiqueta : '') + '</strong> · pág. ' + esc(info ? info.pagina_libro : '—') +
         ' · Inicial: ' + ind.inicial + ' · Meta: ' + ind.meta + '</div>';
     }).join('') || '<span class="vacio">—</span>';
     return '<div class="hoja">' + encabezadoHtml() +
       '<h2>Hoja de Planeación — PAE ' + (i + 1) + ' de ' + estado.paes.length + '</h2>' + alumnoHtml() +
-      (estado.ejemplo ? '<div class="etiqueta-ejemplo"><strong>Ejemplo de clase, no es la respuesta correcta:</strong> verifica cada código, página y fundamento con tu libro y tu docente.</div>' : '') +
-      '<table>' +
+        '<table>' +
       '<tr><th colspan="2" class="sec-titulo">1. Diagnóstico de enfermería</th></tr>' +
       '<tr><td colspan="2">' + esc(frasePES(pae)) + '<br>' +
         (d ? 'Dominio: ' + d.dominio_num + ', Clase: ' + esc(d.clase_num != null ? d.clase_num : d.clase) + ', Código: ' + esc(d.codigo) + ', Página: ' + esc(d.pagina_libro) : '<span class="vacio">Sin diagnóstico elegido</span>') + '</td></tr>' +
@@ -983,9 +869,9 @@ function renderHojas() {
 
 /* ================= Texto plano (copiar) ================= */
 function paeATexto(pae, i) {
-  var d = porCodigo.nanda[pae.nandaCodigo];
-  var noc = porCodigo.noc[pae.nocCodigo];
-  var nic = porCodigo.nic[pae.nicCodigo];
+  var d = nandaResuelto(pae);
+  var noc = nocResuelto(pae);
+  var nic = nicResuelto(pae);
   var etiquetas = etiquetasEscala(noc, pae.escalaElegida);
   var porOrem = { total: [], parcial: [], apoyo: [] };
   pae.actividades.forEach(function (a) { if (porOrem[a.orem]) porOrem[a.orem].push(a.texto); });
@@ -997,7 +883,7 @@ function paeATexto(pae, i) {
     L.push('2. Resultado: ' + noc.etiqueta + ' (Código ' + noc.codigo + ', pág. ' + noc.pagina_libro + ')');
     L.push('   Escala: ' + nombreEscala(noc, pae.escalaElegida) + ' — ' + etiquetas.map(function (e, j) { return (j + 1) + ' ' + e; }).join(' · '));
     pae.indicadores.forEach(function (ind) {
-      var info = noc.indicadores.find(function (x) { return x.codigo === ind.codigo; });
+      var info = indicadorResuelto(ind, noc);
       L.push('3. Indicador: ' + ind.codigo + ' ' + (info ? info.etiqueta : '') + ' (pág. ' + (info ? info.pagina_libro : '—') + ') — Inicial ' + ind.inicial + ', Meta ' + ind.meta);
     });
   }
@@ -1065,7 +951,6 @@ function construirDocumentoWord(est, cat, D) {
     hijos.push(P(D, 'DEPARTAMENTO DE ENFERMERÍA', { bold: true, alinear: D.AlignmentType.CENTER }));
     hijos.push(P(D, 'HOJA DE VACIADO DE DATOS', { bold: true, alinear: D.AlignmentType.CENTER, size: 26 }));
     hijos.push(P(D, 'ALUMNO: ' + (est.alumno || '') + '    SEMESTRE: ' + (est.semestre || '') + '    GRUPO: ' + (est.grupo || '')));
-    if (est.ejemplo) hijos.push(P(D, 'Ejemplo de clase, no es la respuesta correcta: verifica cada código, página y fundamento con tu libro y tu docente.', { bold: true }));
     var datos = ['FCB:\n' + (est.vaciado.fcb || ''), 'RACU:\n' + (est.vaciado.racu || ''), 'RAD:\n' + (est.vaciado.rad || ''), 'RDS:\n' + (est.vaciado.rds || '')].join('\n');
     var filasVaciado = [ [celda(D, 'DATOS SIGNIFICATIVOS (FCB / RACU / RAD / RDS)', { bold: true }), celda(D, 'PROBLEMA (P)\n(ETIQUETA DIAGNÓSTICA)', { bold: true }), celda(D, 'ETIOLOGÍA (E)\n(F. RELACIONADOS, F. RIESGO, CONDICIONES ASOCIADAS, POBLACIÓN EN RIESGO)', { bold: true }), celda(D, 'SIGNOS Y SÍNTOMAS (S)\n(CARACTERÍSTICAS DEFINITORIAS)', { bold: true })] ];
     est.filasPES.forEach(function (f, i) {
@@ -1074,9 +959,9 @@ function construirDocumentoWord(est, cat, D) {
     if (!est.filasPES.length) filasVaciado.push([celda(D, datos), celda(D, ''), celda(D, ''), celda(D, '')]);
     hijos.push(tabla(D, filasVaciado));
     est.paes.forEach(function (pae, i) {
-      var d = cat.nanda[pae.nandaCodigo];
-      var noc = cat.noc[pae.nocCodigo];
-      var nic = cat.nic[pae.nicCodigo];
+      var d = nandaResuelto(pae, cat);
+      var noc = nocResuelto(pae, cat);
+      var nic = nicResuelto(pae, cat);
       var etiquetas = etiquetasEscala(noc, pae.escalaElegida);
       var porOrem = { total: [], parcial: [], apoyo: [] };
       pae.actividades.forEach(function (a) { if (porOrem[a.orem]) porOrem[a.orem].push(a.texto); });
@@ -1087,7 +972,7 @@ function construirDocumentoWord(est, cat, D) {
       hijos.push(P(D, frasePESCon(pae, cat)));
       if (d) hijos.push(P(D, 'Dominio: ' + d.dominio_num + ', Clase: ' + (d.clase_num != null ? d.clase_num : d.clase) + ', Código: ' + d.codigo + ', Página: ' + d.pagina_libro));
       var indTexto = pae.indicadores.map(function (ind) {
-        var info = noc ? noc.indicadores.find(function (x) { return x.codigo === ind.codigo; }) : null;
+        var info = noc ? indicadorResuelto(ind, noc) : null;
         return ind.codigo + ' ' + (info ? info.etiqueta : '') + ' (pág. ' + (info ? info.pagina_libro : '—') + ') — Inicial ' + ind.inicial + ', Meta ' + ind.meta;
       }).join('\n');
       hijos.push(tabla(D, [
@@ -1133,7 +1018,6 @@ function exportarWord() {
 /* ================= Inicio y eventos ================= */
 function renderTodo() {
   renderEncabezado(); renderVaciado(); renderNumPaes(); renderTabsPae(); renderChips(); renderHojas();
-  $('avisoEjemplo').hidden = !estado.ejemplo;
 }
 function conectarEventos() {
   document.querySelectorAll('#navPasos .paso').forEach(function (b) {
@@ -1173,7 +1057,6 @@ function conectarEventos() {
   $('btnPaeSiguiente').addEventListener('click', function () {
     if (estado.paeActual < estado.paes.length - 1) { estado.paeActual++; guardarPronto(); renderEditorPae(); }
   });
-  $('btnEjemplo').addEventListener('click', cargarEjemplo);
   $('btnBorrar').addEventListener('click', function () {
     if (!confirm('¿Borrar todo lo armado en este navegador?')) return;
     localStorage.removeItem(CLAVE_STORAGE);

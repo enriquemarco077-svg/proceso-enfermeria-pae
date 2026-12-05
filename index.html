@@ -15,14 +15,9 @@
     <p class="sub2">Arma de 1 a 10 PAE del mismo paciente, con NANDA 2024-2026, NIC 8.ª ed. y NOC 7.ª ed. verificados contra los libros. Todo queda en tu navegador: nada se envía a ningún servidor.</p>
     <div class="status" id="estadoCatalogos" role="status">Cargando catálogos…</div>
     <div class="acciones-top">
-      <button id="btnEjemplo" type="button" class="btn btn-sec">Cargar ejemplo de clase (ERC en hemodiálisis)</button>
       <button id="btnRespaldo" type="button" class="btn btn-sec">Descargar respaldo (.json)</button>
       <button id="btnBorrar" type="button" class="btn btn-peligro">Borrar todo</button>
       <span id="estadoGuardado" class="guardado" aria-live="polite"></span>
-    </div>
-    <div class="aviso-ejemplo no-print" id="avisoEjemplo" hidden>
-      <strong>Ejemplo de clase, no es la respuesta correcta.</strong>
-      Esto es solo un ejemplo de cómo se hace un PAE en clase. Verifica cada código, página y fundamento con tu libro y tu docente antes de entregarlo. Todo se puede editar.
     </div>
   </div>
 </header>
@@ -66,16 +61,16 @@
     <h3>Datos significativos</h3>
     <div class="grid2">
       <label>FCB — Factores / condiciones / biológicos
-        <textarea id="inFCB" rows="7" placeholder="Paciente femenina&#10;Edad: 56 años&#10;…"></textarea>
+        <textarea id="inFCB" rows="7" placeholder="Dato significativo&#10;Otro dato…"></textarea>
       </label>
       <label>RACU — Revisión / antecedentes / cuidados / urinario…
-        <textarea id="inRACU" rows="7" placeholder="FR: 14 rpm&#10;FC: 65 lpm&#10;…"></textarea>
+        <textarea id="inRACU" rows="7" placeholder="Signo vital&#10;Antecedente…"></textarea>
       </label>
       <label>RAD — Riesgo / adaptación / desarrollo
-        <textarea id="inRAD" rows="5" placeholder="Se encuentra en la adultez (56 años)&#10;…"></textarea>
+        <textarea id="inRAD" rows="5" placeholder="Dato de riesgo / adaptación…"></textarea>
       </label>
       <label>RDS — Riesgo / diagnóstico / salud
-        <textarea id="inRDS" rows="5" placeholder="ERC diagnosticada hace 6 años&#10;…"></textarea>
+        <textarea id="inRDS" rows="5" placeholder="Diagnóstico / antecedente…"></textarea>
       </label>
     </div>
     <p class="nota">FCB / RACU / RAD / RDS son las columnas del formato UAA de vaciado. Si tu docente usa otro significado para las siglas, escríbelo igual: lo importante es que los datos queden organizados.</p>
@@ -120,7 +115,7 @@
           <div id="chipsPalabras" class="chips"></div>
         </label>
         <label>Otras palabras clave (separadas por coma)
-          <input id="inPalabrasLibres" type="text" autocomplete="off" placeholder="p. ej. anuria, fístula, catarata, tristeza">
+          <input id="inPalabrasLibres" type="text" autocomplete="off" placeholder="p. ej. dolor, fiebre, disnea">
         </label>
         <label>Buscar por código o texto (toda la lista de 277)
           <input id="inBuscarNanda" type="text" autocomplete="off" placeholder="p. ej. 00491 o «equilibrio hidroelectrolítico»">
@@ -242,7 +237,6 @@
       <li><strong>NIC, 8.ª edición, 2024, Elsevier</strong> — 614 intervenciones con dominio, clase, código, página y actividades.</li>
       <li><strong>NOC, 7.ª edición, 2024, Elsevier</strong> — 612 resultados con dominio, clase, código, página, indicadores y escala Likert 1–5 propia de cada resultado.</li>
       <li>Las sugerencias de NOC y NIC son <strong>por coincidencia de palabras clave</strong> entre el diagnóstico, tus datos y las etiquetas/definiciones. <strong>No existe una tabla oficial NANDA-NOC-NIC en estos tres libros</strong>: verifica cada sugerencia con el libro y con tu docente.</li>
-      <li>El ejemplo precargado es solo un ejemplo de clase, no la respuesta correcta. El diagnóstico 00213 (Riesgo de traumatismo vascular) <strong>no existe en NANDA 2024-2026</strong>; su reemplazo usado aquí es 00248 (Riesgo de deterioro de la integridad tisular, pág. 596).</li>
       <li>Datos 100% locales: se guardan solo en tu navegador (localStorage). No hay cuentas, no hay servidor, no se envía nada.</li>
       <li>Documentación del proyecto en <code>docs/</code> y catálogos verificados en <code>data/</code>.</li>
     </ul>
