@@ -1,0 +1,124 @@
+/* Proceso de enfermería (PAE) — UAA. Estilos de la aplicación y de las hojas UAA.
+   Las hojas (.hoja) usan los mismos estilos en pantalla y en impresión. */
+:root{
+  --azul:#14365d; --azul2:#1d4e89; --teal:#0e7c7b; --fondo:#f2f5f8;
+  --texto:#1c2733; --muted:#5b6b7a; --borde:#c9d4de; --rojo:#a11d1d;
+  --rojo-fondo:#fdecec; --amarillo:#7a5b00; --amarillo-fondo:#fff6d6;
+  --verde:#1d6b2f; --verde-fondo:#e6f4ea; --tarjeta:#ffffff;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--fondo);color:var(--texto);line-height:1.5}
+.wrap{max-width:1020px;margin:0 auto;padding:0 14px}
+h1{font-size:1.6rem;margin:.6rem 0 .2rem}
+h2{font-size:1.25rem;color:var(--azul);margin:.4rem 0 .6rem}
+h3{font-size:1.05rem;color:var(--azul);margin:1.4rem 0 .4rem;border-bottom:1px solid var(--borde);padding-bottom:.2rem}
+.sub{margin:.1rem 0;font-weight:600}
+.sub2{margin:.3rem 0;color:var(--muted)}
+.top{background:var(--azul);color:#fff;padding:10px 0 14px}
+.top h1{color:#fff}
+.top .sub2{color:#cfe0ef}
+.status{margin-top:8px;padding:8px 10px;border-radius:8px;background:#0b2742;font-size:.92rem}
+.status.ok{background:#123f2a}
+.status.error{background:#5b1414}
+.acciones-top{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.guardado{font-size:.9rem;color:#bfe3c6}
+.aviso-ejemplo{margin-top:12px;background:#fff3cd;color:#5b4300;border:2px solid #d9a400;border-radius:8px;padding:10px 12px}
+.btn{font:inherit;font-size:1rem;padding:10px 16px;border-radius:8px;border:1px solid transparent;cursor:pointer;min-height:44px}
+.btn-prim{background:var(--teal);color:#fff}
+.btn-prim:hover{background:#0a6564}
+.btn-sec{background:#fff;color:var(--azul);border-color:var(--azul)}
+.btn-peligro{background:#fff;color:var(--rojo);border-color:var(--rojo)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.pasos{background:#fff;border-bottom:1px solid var(--borde);position:sticky;top:0;z-index:10}
+.pasos-flex{display:flex;flex-wrap:wrap;gap:6px;padding:8px 14px}
+.paso{flex:1 1 auto;padding:9px 6px;border:1px solid var(--borde);border-radius:8px;background:#fff;cursor:pointer;font:inherit;font-size:.95rem;color:var(--azul)}
+.paso.activo{background:var(--azul);color:#fff;border-color:var(--azul)}
+.panel{background:var(--tarjeta);border:1px solid var(--borde);border-radius:12px;padding:16px;margin:16px 0}
+label{display:block;font-weight:600;margin:.6rem 0}
+label input[type=text],label input[type=url],label input[type=number],label input[type=date],label input[type=time],label select,textarea{
+  display:block;width:100%;font:inherit;font-weight:400;padding:10px;margin-top:4px;border:1px solid var(--borde);border-radius:8px;background:#fff}
+textarea{resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 16px}
+@media (max-width:700px){.grid2,.grid3{grid-template-columns:1fr}}
+.nota{font-size:.9rem;color:var(--muted)}
+.check{font-weight:400}
+.check input{width:auto;display:inline}
+.nav-pasos{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.num-pae input{max-width:140px}
+/* Fichas P/E/S */
+.fila-pes{border:1px solid var(--borde);border-radius:8px;padding:10px;margin:8px 0;background:#fafcfe}
+.fila-pes .grid3{margin-top:0}
+.btn-chico{padding:6px 10px;min-height:36px;font-size:.9rem}
+/* Chips de palabras clave */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{border:1px solid var(--azul);background:#fff;color:var(--azul);border-radius:999px;padding:7px 12px;cursor:pointer;font:inherit;font-size:.92rem}
+.chip.sel{background:var(--azul);color:#fff}
+.chip small{opacity:.7}
+/* Resultados de búsqueda */
+.resultado{border:1px solid var(--borde);border-radius:10px;padding:10px 12px;margin:8px 0;background:#fff}
+.resultado.top{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal)}
+.resultado .codigo{font-weight:700;color:var(--azul)}
+.resultado .meta{font-size:.9rem;color:var(--muted)}
+.resultado .sostiene{font-size:.92rem}
+.resultado .falta{font-size:.92rem;color:var(--amarillo)}
+.puntaje{height:8px;background:#e3eaf0;border-radius:4px;margin:6px 0;overflow:hidden}
+.puntaje i{display:block;height:100%;background:var(--teal)}
+.parecido{font-size:.9rem;background:#f4f7fa;border-left:3px solid var(--azul2);padding:6px 8px;margin-top:6px}
+.tarjeta{border:2px solid var(--teal);border-radius:10px;padding:12px;margin:10px 0;background:#f2faf9}
+.tarjeta h4{margin:.1rem 0 .4rem;color:var(--azul)}
+.tarjeta p{margin:.25rem 0}
+.sin-elegir{border:1px dashed var(--borde);border-radius:10px;padding:12px;margin:10px 0;color:var(--muted)}
+.aviso{border-radius:8px;padding:10px 12px;margin:8px 0}
+.aviso.rojo{background:var(--rojo-fondo);border:1px solid #e0a3a3;color:#6d1212}
+.aviso.amarillo{background:var(--amarillo-fondo);border:1px solid #d9c25a;color:#5b4300}
+.aviso.verde{background:var(--verde-fondo);border:1px solid #9fd0ab;color:#14521f}
+.checklist{list-style:none;padding:0}
+.checklist li{padding:4px 0}
+.checklist .ok{color:var(--verde)}
+.checklist .no{color:var(--rojo)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tab{border:1px solid var(--azul);background:#fff;color:var(--azul);border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit}
+.tab.activo{background:var(--azul);color:#fff}
+.tab.incompleto::after{content:" ⚠";color:#d9a400}
+.tab.activo.incompleto::after{color:#ffd54d}
+.lista-paes{margin:10px 0}
+.lista-paes div{padding:6px 0;border-bottom:1px solid #e6ebef}
+.indicador{border:1px solid var(--borde);border-radius:8px;padding:8px 10px;margin:6px 0}
+.indicador .grid3{margin-top:6px}
+.actividad{display:flex;gap:8px;align-items:flex-start;border-bottom:1px solid #eef2f5;padding:8px 0}
+.actividad input[type=checkbox]{margin-top:4px;width:20px;height:20px;flex:none}
+.actividad select{flex:none;max-width:230px;font:inherit;padding:6px;border:1px solid var(--borde);border-radius:6px}
+.actividad .texto{flex:1}
+.actividad .del-catalogo{font-size:.85rem;color:var(--muted)}
+.exportar{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+footer{background:#fff;border-top:1px solid var(--borde);margin-top:24px;padding:16px 0 32px;font-size:.93rem}
+footer li{margin:.3rem 0}
+code{background:#eef2f5;padding:1px 5px;border-radius:4px}
+/* ============ HOJAS UAA ============ */
+.titulo-hojas{font-weight:700;color:var(--azul);margin:22px 0 8px;font-size:1.1rem}
+.hoja{background:#fff;border:1px solid #9fb0bf;padding:18px 20px;margin:0 0 22px;font-size:.95rem}
+.hoja h2{text-align:center;color:#000;font-size:1.15rem;margin:.2rem 0}
+.hoja .encabezado{text-align:center;font-weight:700;text-transform:uppercase;letter-spacing:.02em;line-height:1.35}
+.hoja .alumno-linea{margin:12px 0;border-bottom:1px solid #000;padding-bottom:4px}
+.hoja table{width:100%;border-collapse:collapse;margin:10px 0}
+.hoja th,.hoja td{border:1px solid #333;padding:6px 8px;vertical-align:top;text-align:left}
+.hoja th{background:#eef2f5;text-transform:uppercase;font-size:.82rem}
+.hoja .sec-titulo{text-align:center;font-weight:700;text-transform:uppercase;padding:8px}
+.hoja .nota-hoja{font-size:.85rem;font-weight:700;text-transform:uppercase}
+.hoja .likert td,.hoja .likert th{text-align:center}
+.hoja ul{margin:.2rem 0;padding-left:1.1rem}
+.hoja .vacio{color:#8a97a3}
+.hoja .sin-respaldo{color:var(--rojo);font-weight:700}
+.hoja .etiqueta-ejemplo{background:#fff3cd;border:1px solid #d9a400;padding:6px 8px;margin:8px 0;font-size:.9rem}
+/* ============ IMPRESIÓN: solo las hojas ============ */
+@media print{
+  body{background:#fff}
+  body *{visibility:hidden}
+  #hojas,#hojas *{visibility:visible}
+  #hojas{position:absolute;top:0;left:0;width:100%;max-width:none;padding:0}
+  .hoja{border:none;margin:0 0 10px;padding:0 4px;page-break-after:always}
+  .hoja:last-child{page-break-after:auto}
+  .titulo-hojas{display:none}
+  @page{size:letter;margin:14mm}
+}

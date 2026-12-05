@@ -1,0 +1,123 @@
+# Prompt para construir la página del proceso de enfermería (PAE) — GitHub Pages
+
+Fecha: 4 dic 2026. Estado: prompt listo para usar mañana. La base NANDA se está revisando aparte; no se construye la página hasta que Enrique diga que iniciemos.
+
+## 1. Qué hay que construir
+
+Una página web estática en GitHub Pages, gratis, en español, sin cuenta, sin registro y sin que los datos del paciente salgan del dispositivo, para que un estudiante de Enfermería de la UAA arme un proceso de enfermería (PAE) completo y coherente.
+
+El usuario escribe el contexto de su paciente una sola vez y la página lo ayuda a armar de **1 a 10 PAE de ese mismo paciente**, todos completos, todos con sentido entre sí.
+
+## 2. Para quién
+
+Estudiante de la Licenciatura en Enfermería, UAA, 7.º semestre. Usa los formatos oficiales de la UAA y entrega sus PAE en esos formatos. Necesita que todo lleve página, código y clase, y que el fundamento tenga fuente oficial.
+
+## 3. Libros de referencia — única fuente de códigos
+
+No inventar ningún código, dominio, clase ni página. Todo sale de estos tres libros, ya verificados:
+
+- **NANDA-I, Diagnósticos Enfermeros. Definiciones y clasificación 2024-2026, 13.ª edición, Elsevier, Edición hispanoamericana.** 277 diagnósticos. Base terminada y verificada en `~/workspace/proceso-enfermeria/nanda-2024-2026.json` (revisión visual/OCR del PDF escaneado, página impresa del libro, no número de PDF; 277/277 verificados, 0 dudosos).
+- **NIC, Clasificación de Intervenciones de Enfermería, 8.ª edición, 2024, Elsevier.** 614 intervenciones, 7 dominios, 30 clases.
+- **NOC, Clasificación de Resultados de Enfermería, 7.ª edición, 2024, Elsevier.** 612 resultados, 7 dominios, 36 clases, 82 nuevos en esta edición.
+
+Si un código, una etiqueta o una página no está verificado en estos libros, la página lo marca como no verificado y no lo ofrece como si fuera seguro. No copiar la redacción de otras webs: varias mezclan etiquetas anteriores a 2024-2026.
+
+## 4. Entrada: el contexto del paciente
+
+Primero, una sola pantalla de contexto, con encabezado: alumno, semestre y grupo.
+
+Hoja de Vaciado de Datos UAA, en 4 columnas:
+- Datos significativos, organizados en FCB / RACU / RAD / RDS.
+- Problema (P), etiqueta diagnóstica.
+- Etiología (E): factores relacionados, factores de riesgo, condiciones asociadas, población en riesgo.
+- Signos y síntomas (S): características definitorias.
+
+El contexto se escribe una vez y se hereda a los 1-10 PAE. Se puede volver atrás y editarlo sin perder lo ya armado. Autoguardado local en el navegador.
+
+## 5. Cómo se sugieren los diagnósticos: por palabras clave, con ranking
+
+- El usuario marca o escribe palabras clave y datos del vaciado (por ejemplo: anuria, fístula, catarata, tristeza).
+- La página ordena los diagnósticos NANDA por cuántos hallazgos explican, de más a menos, solo con el catálogo verificado 2024-2026, en español.
+- Junto a cada sugerencia, muestra qué datos la sostienen y qué datos faltan, y explica por qué un diagnóstico parecido NO es el elegido.
+- La decisión final siempre es del usuario. La página ordena y justifica, no decide por él.
+- El usuario elige cuántos PAE quiere armar: de 1 a 10, y los arma uno por uno con el mismo contexto.
+
+## 6. Estructura de cada PAE — Hoja de Planeación UAA
+
+Cada PAE lleva los 8 apartados, en este orden, con página, código y clase donde corresponde:
+
+1. **Diagnóstico de enfermería** (NANDA): etiqueta, dominio, clase, código y página. En formato PES: problema relacionado con etiología, como lo demuestra signos y síntomas.
+2. **Resultado(s)** (NOC): resultado, dominio, clase, código y página.
+3. **Indicador(es)** (NOC): indicador, código y página.
+4. **Escala de Likert 1-5**: valor inicial y valor meta por indicador, con la escala textual que corresponde a ese resultado (por ejemplo: gravemente / sustancialmente / moderadamente / levemente / no comprometido, o nunca / raramente / a veces / frecuentemente / siempre demostrado, según el NOC).
+5. **Intervención** (NIC): intervención, dominio, clase, código y página.
+6. **Fundamento**: con fuente oficial citada (Guía de Práctica Clínica de la OMS, IMSS u otra página oficial, con nombre y, si se puede, enlace). Si no hay respaldo oficial, la página lo dice en vez de inventarlo.
+7. **Actividades**: divididas por sistema de Orem: sistema totalmente compensador, sistema parcialmente compensador y sistema de apoyo educativo.
+8. **Evaluación**: fecha y hora, y valor Likert alcanzado (E LK).
+
+Nota obligatoria en el formato, tal como está en la hoja UAA: en diagnóstico, resultado(s), indicador(es) e intervención(es) debe anotarse la página y el código respectivo.
+
+## 7. Regla central: coherencia obligatoria
+
+Todo bajo un solo contexto. La página debe avisar, no dejar pasar, cuando:
+- Un diagnóstico no tiene ningún dato del vaciado que lo sostenga.
+- Un NOC o un NIC no corresponde al diagnóstico elegido.
+- Un fundamento no tiene fuente oficial.
+- Se intenta armar un PAE con datos de otro paciente o con un diagnóstico suelto.
+
+El PAE de Alexa Lilian Ponce Gómez, 7.º A (paciente femenina de 56 años con ERC, diabetes de 27 años e hipertensión, en hemodiálisis 3 veces por semana, con fístula arteriovenosa y catarata) SOLO es un ejemplo de cómo se hacen los PAE en clase. NO es una base, NO es un punto a comparar y NO es la respuesta correcta que la página debe reproducir. Se usa solo para entender el formato y ver qué se puede mejorar: códigos y páginas vigentes 2024-2026, coherencia datos → diagnóstico → NOC → NIC, fundamento con fuente oficial, y sin inconsistencias. El cuarto diagnóstico del ejemplo original, 00213 Riesgo de traumatismo vascular (pág. 494), NO existe en la edición 2024-2026, fue retirado; el reemplazo recomendado es 00248 Riesgo de deterioro de la integridad tisular (pág. 596), ver opciones en `~/workspace/proactivity/reemplazo-00213-traumatismo-vascular.md`. La página debe hacer el PAE mejor que ese ejemplo, no copiarlo.
+
+## 8. Recorrido: 5 etapas, vista previa en vivo
+
+Un solo recorrido visible: valoración → diagnóstico → planificación → ejecución → evaluación. El usuario siempre ve en qué etapa está, puede volver atrás sin perder nada, y ve una vista previa en vivo del PAE mientras trabaja. El recorrido se repite por cada PAE (1 a 10), sin volver a escribir el contexto.
+
+## 9. Exportar: Word y PDF, en los formatos de Enrique
+
+Lo que más pidió Enrique: descargar el trabajo en **Word y en PDF, con los formatos que él dio**.
+
+- **Word (.docx)**: Hoja de Vaciado de Datos y Hoja de Planeación UAA, con encabezado (Universidad Autónoma de Aguascalientes, Centro de Ciencias de la Salud, Departamento de Enfermería; alumno, semestre, grupo), las tablas con sus columnas exactas, la escala Likert, los sistemas Orem y la nota de página y código.
+- **PDF**: el mismo documento, listo para entregar e imprimir, con las mismas tablas y el mismo encabezado.
+- Los dos deben salir del mismo contenido que se ve en pantalla, sin que el usuario tenga que reescribir nada.
+- También: imprimir desde el navegador y copiar el PAE.
+
+## 10. Lo mejor de cada página investigada — qué copiar
+
+Investigación completa en `~/workspace/proceso-enfermeria/investigacion-paginas-pae.md` (11 herramientas revisadas el 4 dic 2026).
+
+- **De NandiNurse** (https://nandinurse.me/): PAE completo paso a paso en un solo recorrido, diagnósticos diferenciales desde los datos con el motivo explicado, vista previa en vivo, autoguardado y exportación a Word.
+- **De PoliSafe** (https://polisafe.app/): ficha con la página exacta del libro en cada NANDA/NIC/NOC, catálogos completos verificados, 5 etapas con historial, y que todo funcione sin internet. Nuestra ventaja: lo mismo, pero en web, sin instalar una app de 227 MB y sin excluir iPhone.
+- **De Nurse Go** (https://nurse-go.app/conoce): sugerir NANDA según la valoración con NOC/NIC, y que la IA o el buscador cite fuentes oficiales y diga cuando no encuentra respaldo, en vez de inventar.
+- **De nandaenfermeria.com y NurseStudy**: buscador por síntomas/pistas con ranking, ordenando los diagnósticos por cuántos hallazgos explican y con guía de diferencias entre diagnósticos parecidos.
+- **De Tutors Gallery**: advertir que un plan estándar copiado sin los datos propios no vale; ofrecer casos típicos como punto de partida editable (por ejemplo, ERC en hemodiálisis), nunca como entrega final.
+
+## 10b. En GitHub — requisito no negociable
+
+Todo esto tiene que estar en una página de GitHub, lo más completa posible y bien hecha, no una versión recortada.
+
+- Repositorio público en GitHub, con GitHub Pages activado, para que la página se abra con su enlace, sin instalar nada.
+- Sitio 100% estático: solo HTML, CSS y JavaScript, sin servidor, sin base de datos en línea, sin backend, sin cuentas y sin llaves de pago. Todo lo que la página necesita vive en el propio repositorio.
+- Estructura clara en el repo: `index.html` como entrada, carpeta de estilos y scripts, carpeta `data/` con los catálogos verificados en JSON (NANDA 2024-2026, NIC 8.ª, NOC 7.ª), y carpeta `docs/` con este prompt y la investigación.
+- Que funcione al abrir el enlace de GitHub Pages, en celular y en computadora, sin pasos extra. Si algo solo funciona en local, no cuenta como terminado.
+- Exportar a Word y a PDF debe funcionar desde la página publicada, no solo en el equipo donde se desarrolló, usando solo librerías que se puedan cargar desde el propio repo o desde un CDN público y estable.
+- Sin dependencias de pago, sin fecha de caducidad y sin servicios que se apaguen: la página debe seguir funcionando igual dentro de un año, solo con lo que está en el repositorio.
+
+## 11. Diseño y técnica
+
+- Página estática para GitHub Pages: HTML, CSS y JavaScript, sin servidor, sin base de datos en línea, sin cuenta.
+- Funciona en celular y en computadora, se puede agregar a pantalla de inicio.
+- Español mexicano, tono claro y directo, sin jerga innecesaria.
+- Los catálogos NANDA/NIC/NOC van en archivos de datos locales de la página (JSON), cargados desde la base verificada, no escritos a mano en el HTML.
+- Accesible: letra legible, botones grandes en celular, y que todo se pueda hacer sin internet una vez cargada la página.
+
+## 12. Lo que NO debe hacer la página
+
+- No inventar códigos, páginas, clases ni fundamentos.
+- No decidir el diagnóstico por el usuario.
+- No mezclar diagnósticos de ediciones anteriores a 2024-2026.
+- No pedir cuenta, correo ni datos personales, y no enviar datos del paciente a ningún servidor.
+- No ser una app de descarga: es web, se abre en el navegador.
+- No cobrar ni caducar: gratis, sin fecha límite como la de Nurse Go (gratis hasta junio 2027).
+
+## 13. Cómo se sabrá que quedó bien
+
+Prueba de aceptación: con datos coherentes de un paciente, la página sugiere diagnósticos verificados en los libros 2024-2026, con página/código/clase correctos, y permite armar PAE completos y coherentes, cada uno con su NOC, indicador, Likert, NIC, fundamento con fuente oficial, actividades por Orem y evaluación. Luego, exportar en Word y en PDF y comprobar que las tablas, el encabezado y la nota de página y código salen como en los formatos UAA que dio Enrique. El caso de Alexa (ERC en hemodiálisis) puede estar precargado como "ejemplo de clase" editable, etiquetado claramente como ejemplo y no como referencia correcta, y NO se usa como prueba de aceptación: no es criterio de éxito reproducir sus 4 diagnósticos ni sus NOC/NIC exactos.

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proceso de enfermería (PAE) — UAA</title>
+<meta name="description" content="Arma un proceso de enfermería completo (1 a 10 PAE) con los formatos UAA: Hoja de Vaciado de Datos y Hoja de Planeación, con NANDA 2024-2026, NIC 8.ª y NOC 7.ª verificados. Todo en tu navegador, sin cuenta.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top no-print">
+  <div class="wrap">
+    <h1>Proceso de enfermería (PAE)</h1>
+    <p class="sub">Universidad Autónoma de Aguascalientes · Centro de Ciencias de la Salud · Departamento de Enfermería</p>
+    <p class="sub2">Arma de 1 a 10 PAE del mismo paciente, con NANDA 2024-2026, NIC 8.ª ed. y NOC 7.ª ed. verificados contra los libros. Todo queda en tu navegador: nada se envía a ningún servidor.</p>
+    <div class="status" id="estadoCatalogos" role="status">Cargando catálogos…</div>
+    <div class="acciones-top">
+      <button id="btnEjemplo" type="button" class="btn btn-sec">Cargar ejemplo de clase (ERC en hemodiálisis)</button>
+      <button id="btnRespaldo" type="button" class="btn btn-sec">Descargar respaldo (.json)</button>
+      <button id="btnBorrar" type="button" class="btn btn-peligro">Borrar todo</button>
+      <span id="estadoGuardado" class="guardado" aria-live="polite"></span>
+    </div>
+    <div class="aviso-ejemplo no-print" id="avisoEjemplo" hidden>
+      <strong>Ejemplo de clase, no es la respuesta correcta.</strong>
+      Esto es solo un ejemplo de cómo se hace un PAE en clase. Verifica cada código, página y fundamento con tu libro y tu docente antes de entregarlo. Todo se puede editar.
+    </div>
+  </div>
+</header>
+
+<nav class="pasos no-print" aria-label="Etapas del proceso">
+  <div class="wrap pasos-flex" id="navPasos">
+    <button type="button" data-paso="1" class="paso activo">1 · Encabezado</button>
+    <button type="button" data-paso="2" class="paso">2 · Vaciado de datos</button>
+    <button type="button" data-paso="3" class="paso">3 · ¿Cuántos PAE?</button>
+    <button type="button" data-paso="4" class="paso">4 · Armar PAE</button>
+    <button type="button" data-paso="5" class="paso">5 · Revisar y exportar</button>
+  </div>
+</nav>
+
+<main class="wrap no-print">
+  <!-- ============ PASO 1: ENCABEZADO ============ -->
+  <section id="paso-1" class="panel" aria-labelledby="t1">
+    <h2 id="t1">1 · Encabezado</h2>
+    <p>Estos datos aparecen en la Hoja de Vaciado y en cada Hoja de Planeación.</p>
+    <div class="grid3">
+      <label>Alumno
+        <input id="inAlumno" type="text" autocomplete="off" placeholder="Nombre completo">
+      </label>
+      <label>Semestre
+        <input id="inSemestre" type="text" autocomplete="off" placeholder="p. ej. 7°">
+      </label>
+      <label>Grupo
+        <input id="inGrupo" type="text" autocomplete="off" placeholder="p. ej. A">
+      </label>
+    </div>
+    <div class="nav-pasos">
+      <button type="button" class="btn btn-prim" data-ir="2">Siguiente: vaciado de datos →</button>
+    </div>
+  </section>
+
+  <!-- ============ PASO 2: VACIADO ============ -->
+  <section id="paso-2" class="panel" aria-labelledby="t2" hidden>
+    <h2 id="t2">2 · Hoja de Vaciado de Datos (UAA)</h2>
+    <p>Escribe el contexto del paciente <strong>una sola vez</strong>. Se hereda a todos los PAE y puedes volver a editarlo sin perder nada. Escribe un dato por renglón.</p>
+
+    <h3>Datos significativos</h3>
+    <div class="grid2">
+      <label>FCB — Factores / condiciones / biológicos
+        <textarea id="inFCB" rows="7" placeholder="Paciente femenina&#10;Edad: 56 años&#10;…"></textarea>
+      </label>
+      <label>RACU — Revisión / antecedentes / cuidados / urinario…
+        <textarea id="inRACU" rows="7" placeholder="FR: 14 rpm&#10;FC: 65 lpm&#10;…"></textarea>
+      </label>
+      <label>RAD — Riesgo / adaptación / desarrollo
+        <textarea id="inRAD" rows="5" placeholder="Se encuentra en la adultez (56 años)&#10;…"></textarea>
+      </label>
+      <label>RDS — Riesgo / diagnóstico / salud
+        <textarea id="inRDS" rows="5" placeholder="ERC diagnosticada hace 6 años&#10;…"></textarea>
+      </label>
+    </div>
+    <p class="nota">FCB / RACU / RAD / RDS son las columnas del formato UAA de vaciado. Si tu docente usa otro significado para las siglas, escríbelo igual: lo importante es que los datos queden organizados.</p>
+
+    <h3>Filas P / E / S</h3>
+    <p>Por cada problema que veas en los datos, anota la etiqueta diagnóstica (P), su etiología (E: factores relacionados, de riesgo, condiciones asociadas, población en riesgo) y sus signos y síntomas (S: características definitorias). Estas filas alimentan el buscador de diagnósticos del paso 4.</p>
+    <div id="filasPES"></div>
+    <button type="button" id="btnAgregarFilaPES" class="btn btn-sec">+ Agregar fila P / E / S</button>
+
+    <div class="nav-pasos">
+      <button type="button" class="btn btn-sec" data-ir="1">← Encabezado</button>
+      <button type="button" class="btn btn-prim" data-ir="3">Siguiente: ¿cuántos PAE? →</button>
+    </div>
+  </section>
+
+  <!-- ============ PASO 3: NÚMERO DE PAE ============ -->
+  <section id="paso-3" class="panel" aria-labelledby="t3" hidden>
+    <h2 id="t3">3 · ¿Cuántos PAE vas a armar?</h2>
+    <p>Todos son del mismo paciente y usan el mismo vaciado. Puedes cambiar el número después sin perder los PAE ya armados (si reduces el número, los PAE sobrantes se guardan aparte por si los quieres recuperar).</p>
+    <label class="num-pae">Número de PAE (1 a 10)
+      <input id="inNumPaes" type="number" min="1" max="10" step="1" value="1">
+    </label>
+    <div id="listaPaes" class="lista-paes"></div>
+    <div class="nav-pasos">
+      <button type="button" class="btn btn-sec" data-ir="2">← Vaciado</button>
+      <button type="button" class="btn btn-prim" data-ir="4">Siguiente: armar PAE →</button>
+    </div>
+  </section>
+
+  <!-- ============ PASO 4: ARMAR PAE ============ -->
+  <section id="paso-4" class="panel" aria-labelledby="t4" hidden>
+    <h2 id="t4">4 · Armar el PAE</h2>
+    <p>La página <strong>ordena y justifica</strong>, no decide por ti. Tú eliges el diagnóstico, el resultado, el indicador y la intervención, y la página te avisa si algo no cuadra con tus datos.</p>
+    <div id="tabsPae" class="tabs" role="tablist" aria-label="PAE"></div>
+
+    <div id="editorPae">
+      <!-- 4a Buscador -->
+      <h3>(a) Buscador de diagnósticos NANDA por palabras clave</h3>
+      <p>Marca palabras de tu vaciado o escribe las tuyas. La página ordena los diagnósticos por cuántos hallazgos explican, de más a menos, usando solo el catálogo NANDA 2024-2026 verificado.</p>
+      <div class="buscador">
+        <label>Palabras clave del vaciado (toca para marcar o desmarcar)
+          <div id="chipsPalabras" class="chips"></div>
+        </label>
+        <label>Otras palabras clave (separadas por coma)
+          <input id="inPalabrasLibres" type="text" autocomplete="off" placeholder="p. ej. anuria, fístula, catarata, tristeza">
+        </label>
+        <label>Buscar por código o texto (toda la lista de 277)
+          <input id="inBuscarNanda" type="text" autocomplete="off" placeholder="p. ej. 00491 o «equilibrio hidroelectrolítico»">
+        </label>
+      </div>
+      <p class="nota">La búsqueda también considera <strong>palabras relacionadas</strong> (por ejemplo, «anuria» busca también «función renal» y «eliminación urinaria», porque en el libro NANDA la palabra «anuria» no aparece tal cual). Las palabras relacionadas solo sirven para ordenar; el código, la etiqueta y la página siempre salen del libro verificado.</p>
+      <div id="resultadosNanda"></div>
+      <div id="mejorPorPalabra"></div>
+      <div id="listaNandaDirecta"></div>
+
+      <!-- 4b Diagnóstico PES -->
+      <h3>(b) Diagnóstico NANDA en formato PES</h3>
+      <div id="tarjetaNanda"></div>
+      <div class="grid3">
+        <label>Problema (P) — etiqueta diagnóstica
+          <input id="inPESProblema" type="text" autocomplete="off" placeholder="Se llena al elegir un diagnóstico">
+        </label>
+        <label>Etiología (E) — relacionado con…
+          <input id="inPESEtiologia" type="text" autocomplete="off" placeholder="p. ej. disfunción renal">
+        </label>
+        <label>Signos y síntomas (S) — como lo demuestra…
+          <input id="inPESSignos" type="text" autocomplete="off" placeholder="p. ej. frustración y desesperanza">
+        </label>
+      </div>
+      <p class="nota">En diagnósticos de riesgo no hay «como lo demuestra»: se escribe solo «problema relacionado con etiología». La frase completa del diagnóstico aparece en la vista previa.</p>
+
+      <!-- 4c NOC -->
+      <h3>(c) Resultado NOC + indicador(es) + escala Likert 1–5</h3>
+      <div id="sugerenciasNoc"></div>
+      <label>Buscar resultado NOC por código o texto
+        <input id="inBuscarNoc" type="text" autocomplete="off" placeholder="p. ej. 0601 o «equilibrio hídrico»">
+      </label>
+      <div id="resultadosNoc"></div>
+      <div id="tarjetaNoc"></div>
+      <div id="indicadoresNoc"></div>
+
+      <!-- 4d NIC -->
+      <h3>(d) Intervención NIC + actividades por sistema Orem</h3>
+      <div id="sugerenciasNic"></div>
+      <label>Buscar intervención NIC por código o texto
+        <input id="inBuscarNic" type="text" autocomplete="off" placeholder="p. ej. 2110 o «hemofiltración»">
+      </label>
+      <div id="resultadosNic"></div>
+      <div id="tarjetaNic"></div>
+      <div id="actividadesNic"></div>
+
+      <!-- 4e Fundamento -->
+      <h3>(e) Fundamento con fuente oficial</h3>
+      <label>Fundamento
+        <textarea id="inFundamento" rows="4" placeholder="Explica por qué esta intervención ayuda en este caso, con base en la fuente citada."></textarea>
+      </label>
+      <div class="grid2">
+        <label>Fuente oficial (nombre)
+          <input id="inFuenteNombre" type="text" autocomplete="off" placeholder="p. ej. IMSS, GPC Prevención, diagnóstico y tratamiento de la ERC, 2019">
+        </label>
+        <label>Enlace de la fuente (si lo tienes)
+          <input id="inFuenteEnlace" type="url" autocomplete="off" placeholder="https://…">
+        </label>
+      </div>
+      <label class="check"><input id="inSinRespaldo" type="checkbox"> Sin respaldo oficial verificado (la hoja lo dirá así, en vez de inventar una fuente)</label>
+      <p class="nota">Si no encuentras una Guía de Práctica Clínica (OMS, IMSS, CENETEC) u otra fuente oficial, marca la casilla. Nunca escribas una fuente que no verificaste.</p>
+
+      <!-- 4f Evaluación -->
+      <h3>(f) Evaluación</h3>
+      <div class="grid3">
+        <label>Fecha
+          <input id="inEvalFecha" type="date">
+        </label>
+        <label>Hora
+          <input id="inEvalHora" type="time">
+        </label>
+        <label>Valor Likert alcanzado (E LK)
+          <select id="inEvalLk"></select>
+        </label>
+      </div>
+
+      <!-- Avisos y lista de verificación -->
+      <h3>Coherencia y lista de verificación</h3>
+      <div id="avisosPae"></div>
+      <ul id="checkPae" class="checklist"></ul>
+
+      <div class="nav-pasos">
+        <button type="button" class="btn btn-sec" id="btnPaeAnterior">← PAE anterior</button>
+        <button type="button" class="btn btn-sec" id="btnPaeSiguiente">PAE siguiente →</button>
+        <button type="button" class="btn btn-prim" data-ir="5">Revisar y exportar →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PASO 5: REVISAR Y EXPORTAR ============ -->
+  <section id="paso-5" class="panel" aria-labelledby="t5" hidden>
+    <h2 id="t5">5 · Revisar y exportar</h2>
+    <p>Esto es exactamente lo que se descarga. Revisa las hojas antes de entregarlas.</p>
+    <div class="exportar">
+      <button type="button" id="btnWord" class="btn btn-prim">Descargar Word (.docx)</button>
+      <button type="button" id="btnImprimir" class="btn btn-prim">Imprimir / guardar como PDF</button>
+      <button type="button" id="btnCopiar" class="btn btn-sec">Copiar todo el PAE</button>
+    </div>
+    <p class="nota">Para el PDF: en el diálogo de impresión elige <strong>«Guardar como PDF»</strong> como destino. El Word se descarga con la librería <code>docx</code> desde un CDN público; si no hay internet en ese momento, usa la impresión a PDF, que no necesita nada externo.</p>
+    <div id="estadoExportar" role="status"></div>
+    <div class="nav-pasos">
+      <button type="button" class="btn btn-sec" data-ir="4">← Volver a armar PAE</button>
+    </div>
+  </section>
+</main>
+
+<!-- ============ HOJAS UAA (vista previa en vivo + área de impresión) ============ -->
+<div id="hojas" class="wrap">
+  <p class="titulo-hojas no-print">Vista previa en vivo — así quedan las hojas UAA</p>
+  <div id="hojaVaciado" class="hoja"></div>
+  <div id="hojasPlaneacion"></div>
+</div>
+
+<footer class="no-print">
+  <div class="wrap">
+    <h2>Fuentes y reglas de esta página</h2>
+    <ul>
+      <li><strong>NANDA-I 2024-2026, 13.ª edición, Elsevier</strong> — 277 diagnósticos verificados contra el libro (código, etiqueta, dominio, clase y página impresa).</li>
+      <li><strong>NIC, 8.ª edición, 2024, Elsevier</strong> — 614 intervenciones con dominio, clase, código, página y actividades.</li>
+      <li><strong>NOC, 7.ª edición, 2024, Elsevier</strong> — 612 resultados con dominio, clase, código, página, indicadores y escala Likert 1–5 propia de cada resultado.</li>
+      <li>Las sugerencias de NOC y NIC son <strong>por coincidencia de palabras clave</strong> entre el diagnóstico, tus datos y las etiquetas/definiciones. <strong>No existe una tabla oficial NANDA-NOC-NIC en estos tres libros</strong>: verifica cada sugerencia con el libro y con tu docente.</li>
+      <li>El ejemplo precargado es solo un ejemplo de clase, no la respuesta correcta. El diagnóstico 00213 (Riesgo de traumatismo vascular) <strong>no existe en NANDA 2024-2026</strong>; su reemplazo usado aquí es 00248 (Riesgo de deterioro de la integridad tisular, pág. 596).</li>
+      <li>Datos 100% locales: se guardan solo en tu navegador (localStorage). No hay cuentas, no hay servidor, no se envía nada.</li>
+      <li>Documentación del proyecto en <code>docs/</code> y catálogos verificados en <code>data/</code>.</li>
+    </ul>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>
