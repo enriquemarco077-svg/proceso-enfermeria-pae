@@ -65,6 +65,10 @@ var CLAVE_STORAGE = 'pae-uaa-v1';
 function estadoVacio() {
   return {
     alumno: '', semestre: '', grupo: '',
+    // Entrada única del modo automático: el caso descrito con palabras del estudiante.
+    caso: '',
+    cantidadPae: 'auto', // 'auto' (hasta 5) o un número 1-10
+    autoGenerado: false, // true cuando los PAE actuales los generó el algoritmo
     vaciado: { fcb: '', racu: '', rad: '', rds: '' },
     filasPES: [{ problema: '', etiologia: '', signos: '' }],
     numPaes: 1,
@@ -79,7 +83,13 @@ function paeVacio() {
     nocCodigo: '', escalaElegida: 0, indicadores: [], // {codigo, inicial, meta}
     nicCodigo: '', actividades: [], // {texto, orem: 'total'|'parcial'|'apoyo'|''}
     fundamento: '', fuenteNombre: '', fuenteEnlace: '', sinRespaldo: false,
-    evalFecha: '', evalHora: '', evalLk: ''
+    evalFecha: '', evalHora: '', evalLk: '',
+    // Campos del modo automático (solo revisión, no se imprimen en las hojas UAA):
+    motivo: '', // por qué se eligió este diagnóstico, en palabras sencillas
+    puntaje: 0, // puntaje del ranking NANDA
+    sostiene: [], // hallazgos del caso que explica este diagnóstico
+    etiologiaRevisable: false, // true si la etiología es la primera del libro sin coincidir con el caso
+    origen: 'manual' // 'auto' | 'manual'
   };
 }
 var estado = estadoVacio();
@@ -185,6 +195,184 @@ function rankingNanda(palabras, frases, limite) {
   res.sort(function (a, b) { return b.puntos - a.puntos; });
   return res.slice(0, limite || 15);
 }
+
+/* ================= Generación automática a partir del caso =================
+   El estudiante solo describe al paciente; la página arma los PAE sola.
+   Reutiliza rankingNanda() tal cual y luego aplica la priorización:
+   (1) primero los que explican más hallazgos del caso (más palabras sostenidas),
+   (2) en empate, primero los diagnósticos reales / enfocados en el problema,
+       luego los de riesgo y luego los de promoción de la salud o de síndrome,
+   (3) sin repetir diagnósticos casi iguales: si ya se eligió uno con la misma
+       etiqueta o con el mismo dominio y clase, se salta al siguiente. */
+function lineasCaso(texto) {
+  return (texto || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+}
+function palabrasDelCaso() {
+  var vistos = {}, lista = [];
+  tokens(estado.caso).forEach(function (t) {
+    if (STOP.has(t) || vistos[t]) return;
+    vistos[t] = true; lista.push(t);
+  });
+  return lista;
+}
+function frasesDelCaso() {
+  var toks = tokens(estado.caso), frases = [];
+  for (var i = 0; i < toks.length - 1; i++) {
+    var f = toks[i] + ' ' + toks[i + 1];
+    if (!STOP.has(toks[i]) && !STOP.has(toks[i + 1]) && frases.indexOf(f) === -1) frases.push(f);
+  }
+  return frases;
+}
+// Prioridad de tipo para el desempate: real (0) < riesgo (1) < promoción/síndrome (2).
+function tipoPrioridad(d) {
+  var t = (d.tipo || '').toLowerCase();
+  if (t.indexOf('riesgo') !== -1) return 1;
+  if (t.indexOf('promocion') !== -1 || t.indexOf('sindrome') !== -1 || t.indexOf('síndrome') !== -1) return 2;
+  return 0; // 'real' / enfocado en el problema
+}
+function ordenarPriorizados(ranking) {
+  var ordenado = ranking.slice().sort(function (a, b) {
+    if (b.sostiene.length !== a.sostiene.length) return b.sostiene.length - a.sostiene.length;
+    var ta = tipoPrioridad(a.d), tb = tipoPrioridad(b.d);
+    if (ta !== tb) return ta - tb;
+    return b.puntos - a.puntos;
+  });
+  var elegidos = [], etiquetas = {}, dominioClase = {};
+  ordenado.forEach(function (r) {
+    var et = norm(r.d.etiqueta);
+    var dc = r.d.dominio_num + '|' + (r.d.clase_num != null ? r.d.clase_num : r.d.clase);
+    if (etiquetas[et] || dominioClase[dc]) return; // casi igual a uno ya elegido: se salta
+    etiquetas[et] = true; dominioClase[dc] = true;
+    elegidos.push(r);
+  });
+  return elegidos;
+}
+// Primer factor relacionado o de riesgo cuyos tokens aparecen en el caso.
+// Si ninguno coincide, devuelve el primer factor listado y marca revisable.
+function factorQueCoincide(d, casoToks) {
+  var caso = {};
+  casoToks.forEach(function (t) { caso[t] = true; });
+  function coincide(texto) {
+    return tokens(texto).some(function (t) {
+      if (caso[t]) return true;
+      var hit = false;
+      casoToks.forEach(function (ct) { if (prefijoComun(ct, t)) hit = true; });
+      return hit;
+    });
+  }
+  var listas = [(d.factores_relacionados || []), (d.factores_riesgo || [])];
+  for (var i = 0; i < listas.length; i++) {
+    var lista = listas[i];
+    for (var j = 0; j < lista.length; j++) {
+      if (coincide(lista[j])) return { texto: lista[j], coincide: true };
+    }
+  }
+  var primero = (d.factores_relacionados && d.factores_relacionados[0]) ||
+    (d.factores_riesgo && d.factores_riesgo[0]) || '';
+  return { texto: primero, coincide: false };
+}
+// Características definitorias del diagnóstico que aparecen en el texto del caso
+// (comparten al menos un token no genérico con el caso). Si no hay ninguna,
+// se devuelve lista vacía: el estudiante la escribe, no se inventa.
+function caracteristicasEnCaso(d, casoToks) {
+  var caso = {};
+  casoToks.forEach(function (t) { caso[t] = true; });
+  var lista = (d.caracteristicas_definitorias || []).filter(function (c) {
+    return tokens(c).some(function (t) {
+      if (STOP.has(t)) return false;
+      if (caso[t]) return true;
+      var hit = false;
+      casoToks.forEach(function (ct) { if (prefijoComun(ct, t)) hit = true; });
+      return hit;
+    });
+  });
+  return lista.slice(0, 5);
+}
+/* Genera los PAE a partir de estado.caso. Devuelve {ok, mensaje}.
+   - En modo Automático toma los primeros hasta 5 con puntos > 0;
+     si el usuario eligió un número, toma ese número (máximo 10).
+   - Si ningún diagnóstico puntúa, no genera nada y lo dice. */
+function generarPaesAutomaticos() {
+  var palabras = palabrasDelCaso();
+  if (!palabras.length) return { ok: false, mensaje: 'Escribe primero cómo es tu paciente o qué tiene.' };
+  var ranking = rankingNanda(palabras, frasesDelCaso(), 50);
+  if (!ranking.length) {
+    return { ok: false, mensaje: 'No encontré un diagnóstico que explique lo que describiste, escribe más síntomas o datos.' };
+  }
+  var priorizados = ordenarPriorizados(ranking);
+  var cuantos = estado.cantidadPae === 'auto' ? 5 : Math.max(1, Math.min(10, Number(estado.cantidadPae) || 5));
+  priorizados = priorizados.slice(0, cuantos);
+  var casoToks = palabras;
+  var paes = priorizados.map(function (r) {
+    var d = r.d;
+    var pae = paeVacio();
+    pae.origen = 'auto';
+    pae.nandaCodigo = d.codigo;
+    pae.problema = d.etiqueta;
+    var factor = factorQueCoincide(d, casoToks);
+    pae.etiologia = factor.texto;
+    pae.etiologiaRevisable = !factor.coincide && !!factor.texto;
+    pae.signos = caracteristicasEnCaso(d, casoToks).join('; ');
+    pae.puntaje = Math.round(r.puntos * 10) / 10;
+    pae.sostiene = r.sostiene;
+    pae.motivo = 'Sostiene: ' + (r.sostiene.length ? r.sostiene.join(', ') : '—') + ' · Puntaje ' + pae.puntaje;
+    // NOC y NIC: el mejor por sugerirNocNic() con las palabras del caso + el diagnóstico.
+    var sug = sugerirNocNic(pae, 1, casoToks);
+    if (sug.noc.length) {
+      var noc = sug.noc[0].x;
+      pae.nocCodigo = noc.codigo;
+      pae.escalaElegida = 0;
+      if (noc.indicadores && noc.indicadores.length) {
+        // Primer indicador, Likert inicial 2 y meta 4 (editables; hay que revisarlos).
+        pae.indicadores = [{ codigo: noc.indicadores[0].codigo, inicial: 2, meta: 4 }];
+      }
+    }
+    if (sug.nic.length) {
+      var nic = sug.nic[0].x;
+      pae.nicCodigo = nic.codigo;
+      // Sus 3 primeras actividades, con sistema Orem en "apoyo" por defecto (editable).
+      pae.actividades = (nic.actividades || []).slice(0, 3).map(function (a) { return { texto: a, orem: 'apoyo' }; });
+    }
+    // Fundamento: SE DEJA VACÍO y con "Sin respaldo oficial verificado" marcado.
+    // Nunca se inventa un fundamento ni una fuente.
+    pae.fundamento = ''; pae.fuenteNombre = ''; pae.fuenteEnlace = ''; pae.sinRespaldo = true;
+    return pae;
+  });
+  // Vaciado UAA: se llena solo con el texto del caso (cada renglón, un dato significativo).
+  estado.vaciado = { fcb: lineasCaso(estado.caso).join('\n'), racu: '', rad: '', rds: '' };
+  estado.filasPES = paes.map(function (p) {
+    return { problema: p.problema, etiologia: p.etiologia, signos: p.signos };
+  });
+  estado.paes = paes;
+  estado.numPaes = paes.length;
+  estado.paeActual = 0;
+  estado.autoGenerado = true;
+  palabrasMarcadas = new Set(palabras);
+  guardarPronto();
+  return { ok: true, mensaje: 'Se armaron ' + paes.length + ' PAE a partir de tu descripción. Revísalos y cambia lo que quieras.' };
+}
+function armarAPartirDelCaso() {
+  var res = generarPaesAutomaticos();
+  var el = $('avisoAuto');
+  if (!res.ok) {
+    el.innerHTML = '<div class="aviso amarillo">' + esc(res.mensaje) + '</div>';
+    return;
+  }
+  el.innerHTML = '<div class="aviso verde">' + esc(res.mensaje) + '</div>';
+  mostrarPaso(4);
+}
+function armarAMano() {
+  // Modo manual: un PAE vacío con el buscador de siempre, sin generación automática.
+  estado.paes = [paeVacio()];
+  estado.numPaes = 1;
+  estado.paeActual = 0;
+  estado.autoGenerado = false;
+  estado.vaciado = { fcb: lineasCaso(estado.caso).join('\n'), racu: '', rad: '', rds: '' };
+  estado.filasPES = [{ problema: '', etiologia: '', signos: '' }];
+  palabrasMarcadas = new Set(palabrasDelCaso());
+  guardarPronto();
+  mostrarPaso(4);
+}
 /* Palabras clave que se pueden marcar: salen del vaciado (datos + filas P/E/S). */
 function palabrasDelVaciado() {
   var texto = [estado.vaciado.fcb, estado.vaciado.racu, estado.vaciado.rad, estado.vaciado.rds]
@@ -227,11 +415,12 @@ function solapePalabras(texto, palabras) {
   });
   return { n: n, cuales: cuales };
 }
-function sugerirNocNic(pae, limite) {
+function sugerirNocNic(pae, limite, palabrasExtra) {
   var diag = porCodigo.nanda[pae.nandaCodigo];
   var base = [];
   if (diag) base = base.concat(tokens(diag.etiqueta + ' ' + (diag.definicion || '')));
-  base = base.concat(palabrasClaveActivas());
+  // En modo automático se usan las palabras del caso; en el editor, las palabras activas (chips + texto libre).
+  base = base.concat(palabrasExtra || palabrasClaveActivas());
   var palabras = base.filter(function (t, i, a) { return a.indexOf(t) === i && !STOP.has(t); });
   function top(lista, campoTexto) {
     return lista.map(function (x) {
@@ -285,11 +474,19 @@ function indicadorResuelto(ind, nocRes) {
   };
 }
 
-/* ================= Navegación ================= */
+/* ================= Navegación =================
+   Tres etapas visibles: 1 describir al paciente, 4 revisar y editar los PAE,
+   5 revisar y exportar. Los números 4 y 5 se conservan del editor y la
+   exportación originales; no hay pasos 2 y 3: el encabezado es opcional y
+   colapsado en el paso 1, y el vaciado y el número de PAE se llenan solos
+   desde el caso. */
 var pasoActual = 1;
 function mostrarPaso(n) {
   pasoActual = n;
-  [1, 2, 3, 4, 5].forEach(function (i) { $('paso-' + i).hidden = (i !== n); });
+  [1, 4, 5].forEach(function (i) {
+    var sec = $('paso-' + i);
+    if (sec) sec.hidden = (i !== n);
+  });
   document.querySelectorAll('#navPasos .paso').forEach(function (b) {
     b.classList.toggle('activo', Number(b.dataset.paso) === n);
   });
@@ -298,74 +495,20 @@ function mostrarPaso(n) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-/* ================= Render: pasos 1-3 ================= */
+/* ================= Render: encabezado (opcional, paso 1) ================= */
 function renderEncabezado() {
   $('inAlumno').value = estado.alumno;
   $('inSemestre').value = estado.semestre;
   $('inGrupo').value = estado.grupo;
-}
-function renderVaciado() {
-  $('inFCB').value = estado.vaciado.fcb;
-  $('inRACU').value = estado.vaciado.racu;
-  $('inRAD').value = estado.vaciado.rad;
-  $('inRDS').value = estado.vaciado.rds;
-  var cont = $('filasPES');
-  cont.innerHTML = '';
-  estado.filasPES.forEach(function (fila, i) {
-    var div = document.createElement('div');
-    div.className = 'fila-pes';
-    div.innerHTML =
-      '<div class="grid3">' +
-      '<label>Problema (P)<input type="text" data-fila="' + i + '" data-campo="problema" value="' + esc(fila.problema) + '" placeholder="Etiqueta diagnóstica"></label>' +
-      '<label>Etiología (E)<input type="text" data-fila="' + i + '" data-campo="etiologia" value="' + esc(fila.etiologia) + '" placeholder="Factores relacionados / de riesgo"></label>' +
-      '<label>Signos y síntomas (S)<input type="text" data-fila="' + i + '" data-campo="signos" value="' + esc(fila.signos) + '" placeholder="Características definitorias"></label>' +
-      '</div>' +
-      (estado.filasPES.length > 1 ? '<button type="button" class="btn btn-sec btn-chico" data-quitar-fila="' + i + '">Quitar esta fila</button>' : '');
-    cont.appendChild(div);
-  });
-  cont.querySelectorAll('input').forEach(function (inp) {
-    inp.addEventListener('input', function () {
-      estado.filasPES[Number(inp.dataset.fila)][inp.dataset.campo] = inp.value;
-      guardarPronto(); renderChips();
-    });
-  });
-  cont.querySelectorAll('[data-quitar-fila]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      estado.filasPES.splice(Number(b.dataset.quitarFila), 1);
-      guardarPronto(); renderVaciado(); renderChips();
-    });
-  });
-}
-function renderNumPaes() {
-  $('inNumPaes').value = estado.numPaes;
-  var lista = $('listaPaes');
-  lista.innerHTML = estado.paes.map(function (p, i) {
-    var d = nandaResuelto(p, porCodigo);
-    return '<div><strong>PAE ' + (i + 1) + ':</strong> ' +
-      (d ? esc(d.etiqueta) + ' (' + esc(d.codigo) + ')' : '<span class="vacio">sin diagnóstico todavía</span>') +
-      '</div>';
-  }).join('');
-}
-function ajustarNumPaes(n) {
-  n = Math.max(1, Math.min(10, n || 1));
-  if (n < estado.paes.length) {
-    estado.paesGuardados = estado.paes.slice(n).concat(estado.paesGuardados).slice(0, 10);
-    estado.paes = estado.paes.slice(0, n);
-  } else {
-    while (estado.paes.length < n) {
-      estado.paes.push(estado.paesGuardados.shift() || paeVacio());
-    }
-  }
-  estado.numPaes = n;
-  if (estado.paeActual >= n) estado.paeActual = n - 1;
-  guardarPronto(); renderNumPaes(); renderTabsPae();
+  $('inCaso').value = estado.caso;
+  $('inCantidadPae').value = estado.cantidadPae;
 }
 
 /* ================= Render: chips y buscador NANDA ================= */
 function renderChips() {
   var cont = $('chipsPalabras');
   var palabras = palabrasDelVaciado();
-  if (!palabras.length) { cont.innerHTML = '<span class="nota">Primero escribe datos en el vaciado (paso 2): las palabras saldrán aquí para marcarlas.</span>'; return; }
+  if (!palabras.length) { cont.innerHTML = '<span class="nota">Primero describe a tu paciente en el paso 1 y pulsa «Armar mis PAE»: las palabras saldrán aquí para marcarlas.</span>'; return; }
   cont.innerHTML = '';
   palabras.forEach(function (t) {
     var b = document.createElement('button');
@@ -485,6 +628,19 @@ function renderTabsPae() {
 function renderEditorPae() {
   renderTabsPae();
   var pae = estado.paes[estado.paeActual];
+  // Resumen de la generación automática: por qué se eligió cada PAE.
+  var res = $('resumenAuto');
+  if (estado.autoGenerado && estado.paes.some(function (p) { return p.origen === 'auto'; })) {
+    res.innerHTML = '<div class="resumen-auto"><h4>Por qué se eligieron estos PAE</h4>' +
+      estado.paes.map(function (p, i) {
+        var d = nandaResuelto(p);
+        return '<div><strong>PAE ' + (i + 1) + ' — ' + (d ? esc(d.codigo) + ' ' + esc(d.etiqueta) : 'sin diagnóstico') + ':</strong> ' +
+          (p.motivo ? esc(p.motivo) : 'elegido a mano') + '</div>';
+      }).join('') +
+      '<p class="nota">Orden: primero los que explican más hallazgos de tu caso; en empate, primero los reales, luego los de riesgo y luego los de promoción o síndrome; sin repetir diagnósticos casi iguales. Revisa cada uno y cambia lo que quieras.</p></div>';
+  } else {
+    res.innerHTML = '';
+  }
   renderChips();
   renderResultadosNanda();
   renderListaNandaDirecta();
@@ -504,6 +660,11 @@ function renderEditorPae() {
   $('inPESProblema').value = pae.problema;
   $('inPESEtiologia').value = pae.etiologia;
   $('inPESSignos').value = pae.signos;
+  $('avisoEtiologia').innerHTML = pae.etiologiaRevisable
+    ? '<div class="aviso amarillo"><strong>Revisa la etiología:</strong> es la primera que lista el libro para este diagnóstico, pero ninguna de sus palabras coincidía con tu caso. Cámbiala si no cuadra.</div>'
+    : (pae.origen === 'auto' && !pae.signos
+      ? '<div class="aviso amarillo"><strong>Escribe los signos y síntomas:</strong> ninguna característica definitoria de este diagnóstico aparecía tal cual en tu caso, así que este campo quedó en blanco para que lo llenes tú. No se inventó nada.</div>'
+      : '');
   renderNoc(pae);
   renderNic(pae);
   // (e) Fundamento
@@ -1017,7 +1178,7 @@ function exportarWord() {
 
 /* ================= Inicio y eventos ================= */
 function renderTodo() {
-  renderEncabezado(); renderVaciado(); renderNumPaes(); renderTabsPae(); renderChips(); renderHojas();
+  renderEncabezado(); renderTabsPae(); renderChips(); renderHojas();
 }
 function conectarEventos() {
   document.querySelectorAll('#navPasos .paso').forEach(function (b) {
@@ -1026,23 +1187,24 @@ function conectarEventos() {
   document.querySelectorAll('[data-ir]').forEach(function (b) {
     b.addEventListener('click', function () { mostrarPaso(Number(b.dataset.ir)); });
   });
+  document.querySelectorAll('[data-volver-generar]').forEach(function (b) {
+    b.addEventListener('click', function () { mostrarPaso(1); });
+  });
+  // Entrada única: la descripción del caso + cuántos PAE.
+  $('inCaso').addEventListener('input', function (e) { estado.caso = e.target.value; guardarPronto(); });
+  $('inCantidadPae').addEventListener('change', function (e) { estado.cantidadPae = e.target.value; guardarPronto(); });
+  $('btnArmarPae').addEventListener('click', armarAPartirDelCaso);
+  $('btnManual').addEventListener('click', armarAMano);
+  // Datos opcionales de la hoja (no bloquean nada).
   $('inAlumno').addEventListener('input', function (e) { estado.alumno = e.target.value; guardarPronto(); renderHojas(); });
   $('inSemestre').addEventListener('input', function (e) { estado.semestre = e.target.value; guardarPronto(); renderHojas(); });
   $('inGrupo').addEventListener('input', function (e) { estado.grupo = e.target.value; guardarPronto(); renderHojas(); });
-  [['inFCB', 'fcb'], ['inRACU', 'racu'], ['inRAD', 'rad'], ['inRDS', 'rds']].forEach(function (par) {
-    $(par[0]).addEventListener('input', function (e) { estado.vaciado[par[1]] = e.target.value; guardarPronto(); renderChips(); renderHojas(); });
-  });
-  $('btnAgregarFilaPES').addEventListener('click', function () {
-    estado.filasPES.push({ problema: '', etiologia: '', signos: '' });
-    guardarPronto(); renderVaciado();
-  });
-  $('inNumPaes').addEventListener('change', function (e) { ajustarNumPaes(Number(e.target.value)); });
   $('inPalabrasLibres').addEventListener('input', function () { renderResultadosNanda(); });
   $('inBuscarNanda').addEventListener('input', function () { renderListaNandaDirecta(); });
   $('inBuscarNoc').addEventListener('input', function () { renderResultadosNoc(); });
   $('inBuscarNic').addEventListener('input', function () { renderResultadosNic(); });
   $('inPESProblema').addEventListener('input', function (e) { estado.paes[estado.paeActual].problema = e.target.value; guardarPronto(); renderHojas(); });
-  $('inPESEtiologia').addEventListener('input', function (e) { estado.paes[estado.paeActual].etiologia = e.target.value; guardarPronto(); renderHojas(); });
+  $('inPESEtiologia').addEventListener('input', function (e) { var p = estado.paes[estado.paeActual]; p.etiologia = e.target.value; p.etiologiaRevisable = false; guardarPronto(); renderHojas(); });
   $('inPESSignos').addEventListener('input', function (e) { estado.paes[estado.paeActual].signos = e.target.value; guardarPronto(); renderHojas(); });
   $('inFundamento').addEventListener('input', function (e) { estado.paes[estado.paeActual].fundamento = e.target.value; guardarPronto(); renderHojas(); renderAvisos(estado.paes[estado.paeActual]); });
   $('inFuenteNombre').addEventListener('input', function (e) { estado.paes[estado.paeActual].fuenteNombre = e.target.value; guardarPronto(); renderHojas(); renderAvisos(estado.paes[estado.paeActual]); });

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Proceso de enfermería (PAE) — UAA</title>
-<meta name="description" content="Arma un proceso de enfermería completo (1 a 10 PAE) con los formatos UAA: Hoja de Vaciado de Datos y Hoja de Planeación, con NANDA 2024-2026, NIC 8.ª y NOC 7.ª verificados. Todo en tu navegador, sin cuenta.">
+<meta name="description" content="Describe a tu paciente con tus palabras y la página arma los PAE sola, priorizados con NANDA 2024-2026, NIC 8.ª y NOC 7.ª verificados. Formatos UAA: Hoja de Vaciado de Datos y Hoja de Planeación. Todo en tu navegador, sin cuenta.">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -12,7 +12,7 @@
   <div class="wrap">
     <h1>Proceso de enfermería (PAE)</h1>
     <p class="sub">Universidad Autónoma de Aguascalientes · Centro de Ciencias de la Salud · Departamento de Enfermería</p>
-    <p class="sub2">Arma de 1 a 10 PAE del mismo paciente, con NANDA 2024-2026, NIC 8.ª ed. y NOC 7.ª ed. verificados contra los libros. Todo queda en tu navegador: nada se envía a ningún servidor.</p>
+    <p class="sub2">Describe a tu paciente con tus palabras y la página arma los PAE sola, priorizados y listos para que los revises. Con NANDA 2024-2026, NIC 8.ª ed. y NOC 7.ª ed. verificados contra los libros. Todo queda en tu navegador: nada se envía a ningún servidor.</p>
     <div class="status" id="estadoCatalogos" role="status">Cargando catálogos…</div>
     <div class="acciones-top">
       <button id="btnRespaldo" type="button" class="btn btn-sec">Descargar respaldo (.json)</button>
@@ -24,94 +24,91 @@
 
 <nav class="pasos no-print" aria-label="Etapas del proceso">
   <div class="wrap pasos-flex" id="navPasos">
-    <button type="button" data-paso="1" class="paso activo">1 · Encabezado</button>
-    <button type="button" data-paso="2" class="paso">2 · Vaciado de datos</button>
-    <button type="button" data-paso="3" class="paso">3 · ¿Cuántos PAE?</button>
-    <button type="button" data-paso="4" class="paso">4 · Armar PAE</button>
-    <button type="button" data-paso="5" class="paso">5 · Revisar y exportar</button>
+    <button type="button" data-paso="1" class="paso activo">1 · Describe tu paciente</button>
+    <button type="button" data-paso="4" class="paso">2 · Revisar y editar PAE</button>
+    <button type="button" data-paso="5" class="paso">3 · Revisar y exportar</button>
   </div>
 </nav>
 
 <main class="wrap no-print">
-  <!-- ============ PASO 1: ENCABEZADO ============ -->
+  <!-- ============ PASO 1: DESCRIBE TU PACIENTE (entrada única) ============ -->
   <section id="paso-1" class="panel" aria-labelledby="t1">
-    <h2 id="t1">1 · Encabezado</h2>
-    <p>Estos datos aparecen en la Hoja de Vaciado y en cada Hoja de Planeación.</p>
-    <div class="grid3">
-      <label>Alumno
-        <input id="inAlumno" type="text" autocomplete="off" placeholder="Nombre completo">
-      </label>
-      <label>Semestre
-        <input id="inSemestre" type="text" autocomplete="off" placeholder="p. ej. 7°">
-      </label>
-      <label>Grupo
-        <input id="inGrupo" type="text" autocomplete="off" placeholder="p. ej. A">
-      </label>
-    </div>
-    <div class="nav-pasos">
-      <button type="button" class="btn btn-prim" data-ir="2">Siguiente: vaciado de datos →</button>
-    </div>
-  </section>
-
-  <!-- ============ PASO 2: VACIADO ============ -->
-  <section id="paso-2" class="panel" aria-labelledby="t2" hidden>
-    <h2 id="t2">2 · Hoja de Vaciado de Datos (UAA)</h2>
-    <p>Escribe el contexto del paciente <strong>una sola vez</strong>. Se hereda a todos los PAE y puedes volver a editarlo sin perder nada. Escribe un dato por renglón.</p>
-
-    <h3>Datos significativos</h3>
-    <div class="grid2">
-      <label>FCB — Factores / condiciones / biológicos
-        <textarea id="inFCB" rows="7" placeholder="Dato significativo&#10;Otro dato…"></textarea>
-      </label>
-      <label>RACU — Revisión / antecedentes / cuidados / urinario…
-        <textarea id="inRACU" rows="7" placeholder="Signo vital&#10;Antecedente…"></textarea>
-      </label>
-      <label>RAD — Riesgo / adaptación / desarrollo
-        <textarea id="inRAD" rows="5" placeholder="Dato de riesgo / adaptación…"></textarea>
-      </label>
-      <label>RDS — Riesgo / diagnóstico / salud
-        <textarea id="inRDS" rows="5" placeholder="Diagnóstico / antecedente…"></textarea>
-      </label>
-    </div>
-    <p class="nota">FCB / RACU / RAD / RDS son las columnas del formato UAA de vaciado. Si tu docente usa otro significado para las siglas, escríbelo igual: lo importante es que los datos queden organizados.</p>
-
-    <h3>Filas P / E / S</h3>
-    <p>Por cada problema que veas en los datos, anota la etiqueta diagnóstica (P), su etiología (E: factores relacionados, de riesgo, condiciones asociadas, población en riesgo) y sus signos y síntomas (S: características definitorias). Estas filas alimentan el buscador de diagnósticos del paso 4.</p>
-    <div id="filasPES"></div>
-    <button type="button" id="btnAgregarFilaPES" class="btn btn-sec">+ Agregar fila P / E / S</button>
-
-    <div class="nav-pasos">
-      <button type="button" class="btn btn-sec" data-ir="1">← Encabezado</button>
-      <button type="button" class="btn btn-prim" data-ir="3">Siguiente: ¿cuántos PAE? →</button>
-    </div>
-  </section>
-
-  <!-- ============ PASO 3: NÚMERO DE PAE ============ -->
-  <section id="paso-3" class="panel" aria-labelledby="t3" hidden>
-    <h2 id="t3">3 · ¿Cuántos PAE vas a armar?</h2>
-    <p>Todos son del mismo paciente y usan el mismo vaciado. Puedes cambiar el número después sin perder los PAE ya armados (si reduces el número, los PAE sobrantes se guardan aparte por si los quieres recuperar).</p>
-    <label class="num-pae">Número de PAE (1 a 10)
-      <input id="inNumPaes" type="number" min="1" max="10" step="1" value="1">
+    <h2 id="t1" class="pregunta-grande">¿Cómo es tu paciente? ¿Qué tiene?</h2>
+    <p>Descríbelo con tus palabras, en renglones o en párrafo. La página arma los PAE sola a partir de lo que escribas: tú solo revisas y corriges. No tienes que elegir diagnósticos, ni NOC, ni NIC, ni llenar formatos antes de ver nada.</p>
+    <label for="inCaso" class="etiqueta-caso">Tu paciente
+      <textarea id="inCaso" rows="6" placeholder="Tiene dolor de cabeza, sangrado nasal, mareo…&#10;Otro dato…&#10;Otro dato…"></textarea>
     </label>
-    <div id="listaPaes" class="lista-paes"></div>
-    <div class="nav-pasos">
-      <button type="button" class="btn btn-sec" data-ir="2">← Vaciado</button>
-      <button type="button" class="btn btn-prim" data-ir="4">Siguiente: armar PAE →</button>
+    <div id="avisoAuto" role="status"></div>
+
+    <div class="opciones-auto">
+      <label>¿Cuántos PAE quieres?
+        <select id="inCantidadPae">
+          <option value="auto" selected>Automático (recomendado, hasta 5)</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+          <option value="7">7</option>
+          <option value="8">8</option>
+          <option value="9">9</option>
+          <option value="10">10</option>
+        </select>
+      </label>
     </div>
+
+    <details class="datos-opcionales">
+      <summary>Datos de la hoja (opcional, se pueden llenar al final)</summary>
+      <p class="nota">Alumno, semestre y grupo aparecen en la Hoja de Vaciado y en cada Hoja de Planeación. No bloquean nada: puedes llenarlos ahora o antes de exportar.</p>
+      <div class="grid3">
+        <label>Alumno
+          <input id="inAlumno" type="text" autocomplete="off" placeholder="Nombre completo">
+        </label>
+        <label>Semestre
+          <input id="inSemestre" type="text" autocomplete="off" placeholder="p. ej. 7°">
+        </label>
+        <label>Grupo
+          <input id="inGrupo" type="text" autocomplete="off" placeholder="p. ej. A">
+        </label>
+      </div>
+    </details>
+
+    <div class="nav-pasos">
+      <button type="button" id="btnArmarPae" class="btn btn-prim btn-grande">Armar mis PAE</button>
+    </div>
+    <p class="nota"><button type="button" id="btnManual" class="enlace">Armarlo a mano</button> — si prefieres usar el buscador manual de diagnósticos, sin generación automática.</p>
+
+    <details class="como-priorizo">
+      <summary>¿Cómo priorizo los PAE?</summary>
+      <p>La página ordena los 277 diagnósticos NANDA 2024-2026 con estas reglas, en palabras sencillas:</p>
+      <ol>
+        <li><strong>Primero los que explican más hallazgos de tu caso.</strong> Un diagnóstico que explica dolor de cabeza, sangrado y mareo va antes que uno que solo explica el dolor.</li>
+        <li><strong>En empate, primero los diagnósticos reales</strong> (los que ya están pasando), luego los de riesgo y luego los de promoción de la salud o de síndrome.</li>
+        <li><strong>Sin repetir diagnósticos casi iguales:</strong> si ya se eligió uno con la misma etiqueta o del mismo dominio y clase, se salta al siguiente.</li>
+      </ol>
+      <p>La puntuación usa el buscador que ya tenía la página: coincidencia por palabra con peso por campo (etiqueta 4, características y factores 3, definición y condiciones 2) multiplicada por rareza, más palabras relacionadas y frases exactas. Solo ordena: el código, la etiqueta y la página siempre salen del libro verificado.</p>
+      <p>Cada PAE generado te dice <strong>por qué se eligió</strong> (qué hallazgos explica y su puntaje), para que lo revises. Nada se entrega sin tu revisión: puedes cambiar cualquier cosa en el siguiente paso.</p>
+    </details>
   </section>
 
-  <!-- ============ PASO 4: ARMAR PAE ============ -->
+  <!-- ============ PASO 4: REVISAR Y EDITAR PAE ============ -->
   <section id="paso-4" class="panel" aria-labelledby="t4" hidden>
-    <h2 id="t4">4 · Armar el PAE</h2>
-    <p>La página <strong>ordena y justifica</strong>, no decide por ti. Tú eliges el diagnóstico, el resultado, el indicador y la intervención, y la página te avisa si algo no cuadra con tus datos.</p>
+    <h2 id="t4">2 · Revisar y editar tus PAE</h2>
+    <p>La página <strong>ordenó y propuso</strong>, no decidió por ti. Revisa cada PAE y cambia lo que quieras a mano: otro diagnóstico, otro NOC/NIC, otra etiología, Likert, fundamento, actividades y Orem.</p>
+    <div id="resumenAuto"></div>
+    <div class="nav-pasos">
+      <button type="button" class="btn btn-sec" data-volver-generar>↺ Volver a generar</button>
+      <button type="button" class="btn btn-sec" data-ir="1">← Cambiar la descripción del paciente</button>
+    </div>
     <div id="tabsPae" class="tabs" role="tablist" aria-label="PAE"></div>
 
     <div id="editorPae">
       <!-- 4a Buscador -->
       <h3>(a) Buscador de diagnósticos NANDA por palabras clave</h3>
-      <p>Marca palabras de tu vaciado o escribe las tuyas. La página ordena los diagnósticos por cuántos hallazgos explican, de más a menos, usando solo el catálogo NANDA 2024-2026 verificado.</p>
+      <p>Marca palabras de tu caso o escribe las tuyas. La página ordena los diagnósticos por cuántos hallazgos explican, de más a menos, usando solo el catálogo NANDA 2024-2026 verificado.</p>
       <div class="buscador">
-        <label>Palabras clave del vaciado (toca para marcar o desmarcar)
+        <label>Palabras clave de tu caso (toca para marcar o desmarcar)
           <div id="chipsPalabras" class="chips"></div>
         </label>
         <label>Otras palabras clave (separadas por coma)
@@ -140,6 +137,7 @@
           <input id="inPESSignos" type="text" autocomplete="off" placeholder="p. ej. frustración y desesperanza">
         </label>
       </div>
+      <div id="avisoEtiologia"></div>
       <p class="nota">En diagnósticos de riesgo no hay «como lo demuestra»: se escribe solo «problema relacionado con etiología». La frase completa del diagnóstico aparece en la vista previa.</p>
 
       <!-- 4c NOC -->
@@ -164,6 +162,7 @@
 
       <!-- 4e Fundamento -->
       <h3>(e) Fundamento con fuente oficial</h3>
+      <p class="nota">Los PAE generados automáticamente <strong>no traen fundamento</strong>: la hoja dice «Sin respaldo oficial verificado» hasta que tú escribas uno con su fuente. Nunca se inventa un fundamento ni una fuente.</p>
       <label>Fundamento
         <textarea id="inFundamento" rows="4" placeholder="Explica por qué esta intervención ayuda en este caso, con base en la fuente citada."></textarea>
       </label>
@@ -207,7 +206,7 @@
 
   <!-- ============ PASO 5: REVISAR Y EXPORTAR ============ -->
   <section id="paso-5" class="panel" aria-labelledby="t5" hidden>
-    <h2 id="t5">5 · Revisar y exportar</h2>
+    <h2 id="t5">3 · Revisar y exportar</h2>
     <p>Esto es exactamente lo que se descarga. Revisa las hojas antes de entregarlas.</p>
     <div class="exportar">
       <button type="button" id="btnWord" class="btn btn-prim">Descargar Word (.docx)</button>
@@ -217,7 +216,8 @@
     <p class="nota">Para el PDF: en el diálogo de impresión elige <strong>«Guardar como PDF»</strong> como destino. El Word se descarga con la librería <code>docx</code> desde un CDN público; si no hay internet en ese momento, usa la impresión a PDF, que no necesita nada externo.</p>
     <div id="estadoExportar" role="status"></div>
     <div class="nav-pasos">
-      <button type="button" class="btn btn-sec" data-ir="4">← Volver a armar PAE</button>
+      <button type="button" class="btn btn-sec" data-ir="4">← Volver a revisar y editar</button>
+      <button type="button" class="btn btn-sec" data-volver-generar>↺ Volver a generar</button>
     </div>
   </section>
 </main>
@@ -236,7 +236,9 @@
       <li><strong>NANDA-I 2024-2026, 13.ª edición, Elsevier</strong> — 277 diagnósticos verificados contra el libro (código, etiqueta, dominio, clase y página impresa).</li>
       <li><strong>NIC, 8.ª edición, 2024, Elsevier</strong> — 614 intervenciones con dominio, clase, código, página y actividades.</li>
       <li><strong>NOC, 7.ª edición, 2024, Elsevier</strong> — 612 resultados con dominio, clase, código, página, indicadores y escala Likert 1–5 propia de cada resultado.</li>
+      <li>La generación automática <strong>ordena y propone</strong> con el algoritmo descrito en «¿Cómo priorizo los PAE?»; la decisión final siempre es tuya y todo se puede cambiar a mano antes de exportar.</li>
       <li>Las sugerencias de NOC y NIC son <strong>por coincidencia de palabras clave</strong> entre el diagnóstico, tus datos y las etiquetas/definiciones. <strong>No existe una tabla oficial NANDA-NOC-NIC en estos tres libros</strong>: verifica cada sugerencia con el libro y con tu docente.</li>
+      <li>El fundamento <strong>nunca se inventa</strong>: si no escribes uno con fuente oficial verificada, la hoja dice «Sin respaldo oficial verificado».</li>
       <li>Datos 100% locales: se guardan solo en tu navegador (localStorage). No hay cuentas, no hay servidor, no se envía nada.</li>
       <li>Documentación del proyecto en <code>docs/</code> y catálogos verificados en <code>data/</code>.</li>
     </ul>
