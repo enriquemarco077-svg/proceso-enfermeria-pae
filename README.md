@@ -26,8 +26,9 @@ En modo Automático se toman los primeros hasta 5 con puntos > 0 (si el usuario 
 
 - **NANDA:** el diagnóstico elegido por el algoritmo, con código, etiqueta, dominio, clase y página del catálogo 2024-2026.
 - **PES:** problema = etiqueta; etiología = el primer factor relacionado o de riesgo del diagnóstico que coincida con el texto del caso y, si ninguno coincide, el primer factor listado, marcado como revisable; signos = las características definitorias del diagnóstico que aparecen en el texto del caso (si no hay ninguna, se deja en blanco para que el estudiante la escriba, no se inventa).
-- **NOC:** el mejor por `sugerirNocNic()` usando las palabras del caso + el diagnóstico; primer indicador; Likert inicial 2 y meta 4 como valores **editables**, con el aviso claro de revisarlos y poner el valor observado.
-- **NIC:** la mejor por `sugerirNocNic()`; sus 3 primeras actividades, con sistema Orem en «apoyo» por defecto y editable.
+- **NOC:** el mejor por `sugerirNocNic()`, que compara las definiciones (diagnóstico ↔ NOC) y las características definitorias y factores del diagnóstico, además de las palabras del caso — no solo las etiquetas; primer indicador; Likert inicial 2 y meta 4 como valores **editables**, con el aviso claro de revisarlos y poner el valor observado.
+- **NIC:** la mejor por `sugerirNocNic()`, con la misma comparación de definiciones y características; sus 3 primeras actividades, con sistema Orem en «apoyo» por defecto y editable.
+- **Motivo de la asociación NOC/NIC:** cada PAE generado guarda por qué se eligió ese NOC y esa NIC (qué definición o qué característica los conecta con el diagnóstico y con el caso) y lo muestra en la revisión, en palabras sencillas. Si la coincidencia es débil — solo coincide con palabras del caso, no con la definición ni las características del diagnóstico — la página lo dice así y deja que el estudiante lo cambie a mano. No se inventan asociaciones fuera de los libros.
 - **Fundamento: SE DEJA VACÍO y con «Sin respaldo oficial verificado» marcado.** Nunca se inventa un fundamento ni una fuente GPC. La hoja lo dice así hasta que el estudiante lo escriba.
 - **Vaciado UAA:** se llena solo con el texto del caso (cada renglón del caso como un dato significativo), para que la Hoja de Vaciado salga completa sin pedir nada más.
 - **Cada PAE generado muestra POR QUÉ se eligió:** qué hallazgos del caso explica («sostiene: dolor de cabeza, sangrado…») y su puntaje, en palabras sencillas, para revisarlo.
@@ -79,7 +80,7 @@ Cada PAE lleva los 8 apartados de la Hoja de Planeación UAA, en orden: (1) diag
 
 ## Sugerencias NOC/NIC: qué son y qué no son
 
-Son por coincidencia de palabras clave entre el diagnóstico, los datos y las etiquetas/definiciones. **No existe una tabla oficial NANDA-NOC-NIC en estos tres libros**, así que la página lo dice en la interfaz y pide verificar cada sugerencia con el libro y el docente. Nunca se inventan vínculos.
+Son por coincidencia entre las definiciones y las características del diagnóstico, los datos del caso y las etiquetas/definiciones del NOC/NIC. La puntuación da más peso a coincidir con la definición del diagnóstico (×3) que con sus características y factores (×2), y a estos más que a una palabra suelta del caso (×1), más un bonus por frases exactas que aparecen en ambas definiciones. **No existe una tabla oficial NANDA-NOC-NIC en estos tres libros**, así que la página lo dice en la interfaz, muestra en palabras sencillas qué conecta cada NOC/NIC con el diagnóstico y pide verificar cada sugerencia con el libro y el docente. Nunca se inventan vínculos ni asociaciones fuera de los libros: si la coincidencia es débil, la página lo dice.
 
 ## Exportar
 
