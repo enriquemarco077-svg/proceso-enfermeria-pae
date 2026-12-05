@@ -36,7 +36,7 @@ El contexto se escribe una vez y se hereda a los 1-10 PAE. Se puede volver atrá
 
 ## 5. Cómo se sugieren los diagnósticos: por palabras clave, con ranking
 
-- El usuario marca o escribe palabras clave y datos del vaciado (por ejemplo: anuria, fístula, catarata, tristeza).
+- El usuario marca o escribe palabras clave y datos del vaciado (por ejemplo: dolor, fiebre, disnea).
 - La página ordena los diagnósticos NANDA por cuántos hallazgos explican, de más a menos, solo con el catálogo verificado 2024-2026, en español.
 - Junto a cada sugerencia, muestra qué datos la sostienen y qué datos faltan, y explica por qué un diagnóstico parecido NO es el elegido.
 - La decisión final siempre es del usuario. La página ordena y justifica, no decide por él.
@@ -65,7 +65,7 @@ Todo bajo un solo contexto. La página debe avisar, no dejar pasar, cuando:
 - Un fundamento no tiene fuente oficial.
 - Se intenta armar un PAE con datos de otro paciente o con un diagnóstico suelto.
 
-El PAE de Alexa Lilian Ponce Gómez, 7.º A (paciente femenina de 56 años con ERC, diabetes de 27 años e hipertensión, en hemodiálisis 3 veces por semana, con fístula arteriovenosa y catarata) SOLO es un ejemplo de cómo se hacen los PAE en clase. NO es una base, NO es un punto a comparar y NO es la respuesta correcta que la página debe reproducir. Se usa solo para entender el formato y ver qué se puede mejorar: códigos y páginas vigentes 2024-2026, coherencia datos → diagnóstico → NOC → NIC, fundamento con fuente oficial, y sin inconsistencias. El cuarto diagnóstico del ejemplo original, 00213 Riesgo de traumatismo vascular (pág. 494), NO existe en la edición 2024-2026, fue retirado; el reemplazo recomendado es 00248 Riesgo de deterioro de la integridad tisular (pág. 596), ver opciones en `~/workspace/proactivity/reemplazo-00213-traumatismo-vascular.md`. La página debe hacer el PAE mejor que ese ejemplo, no copiarlo.
+La página empieza vacía, sin ningún caso ni ejemplo precargado: el estudiante escribe el contexto de su propio paciente desde cero. Para los PAE nuevos la página debe armarlos con códigos y páginas vigentes 2024-2026, coherencia datos → diagnóstico → NOC → NIC, fundamento con fuente oficial, y sin inconsistencias.
 
 ## 8. Recorrido: 5 etapas, vista previa en vivo
 
@@ -88,7 +88,7 @@ Investigación completa en `~/workspace/proceso-enfermeria/investigacion-paginas
 - **De PoliSafe** (https://polisafe.app/): ficha con la página exacta del libro en cada NANDA/NIC/NOC, catálogos completos verificados, 5 etapas con historial, y que todo funcione sin internet. Nuestra ventaja: lo mismo, pero en web, sin instalar una app de 227 MB y sin excluir iPhone.
 - **De Nurse Go** (https://nurse-go.app/conoce): sugerir NANDA según la valoración con NOC/NIC, y que la IA o el buscador cite fuentes oficiales y diga cuando no encuentra respaldo, en vez de inventar.
 - **De nandaenfermeria.com y NurseStudy**: buscador por síntomas/pistas con ranking, ordenando los diagnósticos por cuántos hallazgos explican y con guía de diferencias entre diagnósticos parecidos.
-- **De Tutors Gallery**: advertir que un plan estándar copiado sin los datos propios no vale; ofrecer casos típicos como punto de partida editable (por ejemplo, ERC en hemodiálisis), nunca como entrega final.
+- **De Tutors Gallery**: advertir que un plan estándar copiado sin los datos propios no vale; no ofrecer casos precargados: la página empieza vacía y el estudiante escribe sus propios datos.
 
 ## 10b. En GitHub — requisito no negociable
 
@@ -120,4 +120,4 @@ Todo esto tiene que estar en una página de GitHub, lo más completa posible y b
 
 ## 13. Cómo se sabrá que quedó bien
 
-Prueba de aceptación: con datos coherentes de un paciente, la página sugiere diagnósticos verificados en los libros 2024-2026, con página/código/clase correctos, y permite armar PAE completos y coherentes, cada uno con su NOC, indicador, Likert, NIC, fundamento con fuente oficial, actividades por Orem y evaluación. Luego, exportar en Word y en PDF y comprobar que las tablas, el encabezado y la nota de página y código salen como en los formatos UAA que dio Enrique. El caso de Alexa (ERC en hemodiálisis) puede estar precargado como "ejemplo de clase" editable, etiquetado claramente como ejemplo y no como referencia correcta, y NO se usa como prueba de aceptación: no es criterio de éxito reproducir sus 4 diagnósticos ni sus NOC/NIC exactos.
+Prueba de aceptación: con datos coherentes de un paciente, la página sugiere diagnósticos verificados en los libros 2024-2026, con página/código/clase correctos, y permite armar PAE completos y coherentes, cada uno con su NOC, indicador, Likert, NIC, fundamento con fuente oficial, actividades por Orem y evaluación. Luego, exportar en Word y en PDF y comprobar que las tablas, el encabezado y la nota de página y código salen como en los formatos UAA que dio Enrique. No hay ningún caso precargado: la página empieza vacía.

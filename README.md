@@ -56,15 +56,9 @@ Son por coincidencia de palabras clave entre el diagnóstico, los datos y las et
 - **PDF**: botón «Imprimir / guardar como PDF» con CSS de impresión dedicado (solo se imprimen las hojas UAA). En el diálogo de impresión se elige «Guardar como PDF».
 - **Copiar**: todo el PAE en texto plano al portapapeles.
 
-## Ejemplo de clase precargado
+## Sin ejemplo precargado
 
-Botón «Cargar ejemplo de clase»: paciente femenina de 56 años con ERC en hemodiálisis (ejemplo de la clase de Alexa Lilian Ponce Gómez, 7°A), con 4 PAE editables y el aviso prominente «Ejemplo de clase, no es la respuesta correcta». Correcciones ya aplicadas contra los libros 2024-2026:
-
-- **00213 Riesgo de traumatismo vascular no existe** en NANDA 2024-2026 (retirado); se usa **00248 Riesgo de deterioro de la integridad tisular, pág. 596**.
-- NOC **0601 Equilibrio hídrico, pág. 467** (el ejemplo decía 468 para el resultado; 468 es la página del indicador 060126).
-- NOC **1909 Conducta de prevención de caídas, pág. 225** (el ejemplo decía 252) y su indicador **190918, pág. 225** (el ejemplo decía 547).
-- Indicador del PAE 4: **130018 «Muestra resiliencia»** (el ejemplo lo etiquetó con el código 130013; 130013 es «Expresa que la vida es digna de ser vivida»).
-- Los fundamentos se copian tal cual del ejemplo y quedan marcados como «fuente citada en el ejemplo de clase, verificar». Los valores inicial/meta de Likert no venían en el ejemplo: se ponen 1→3 editables (PAE 2: 4→5, porque su evaluación registrada fue 4).
+La página empieza vacía: no incluye ningún caso ni ejemplo de paciente. El estudiante escribe el contexto de su propio paciente desde cero, con sus propios datos.
 
 ## Notas de los formatos
 
