@@ -59,6 +59,8 @@ textarea{resize:vertical}
 .resumen-auto{border:2px solid var(--teal);border-radius:10px;padding:12px;margin:10px 0;background:#f2faf9}
 .resumen-auto h4{margin:.1rem 0 .5rem;color:var(--azul)}
 .resumen-auto div{margin:.25rem 0}
+.motivo-asoc{font-size:.92rem;background:#f4f7fa;border-left:3px solid var(--teal);padding:6px 8px;margin:6px 0}
+.motivo-asoc.debil{border-left-color:#d9a400;background:var(--amarillo-fondo);color:#5b4300}
 .nav-pasos{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .num-pae input{max-width:140px}
 /* Fichas P/E/S */

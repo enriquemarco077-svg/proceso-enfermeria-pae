@@ -88,6 +88,10 @@ function paeVacio() {
     motivo: '', // por qué se eligió este diagnóstico, en palabras sencillas
     puntaje: 0, // puntaje del ranking NANDA
     sostiene: [], // hallazgos del caso que explica este diagnóstico
+    motivoNoc: '', // por qué se eligió ese NOC: qué definición/característica lo conecta con el diagnóstico y el caso
+    motivoNic: '', // por qué se eligió esa NIC: qué definición/característica la conecta con el diagnóstico y el caso
+    nocDebil: false, // true si el NOC solo coincide con el caso, no con el diagnóstico
+    nicDebil: false, // true si la NIC solo coincide con el caso, no con el diagnóstico
     etiologiaRevisable: false, // true si la etiología es la primera del libro sin coincidir con el caso
     origen: 'manual' // 'auto' | 'manual'
   };
@@ -317,11 +321,15 @@ function generarPaesAutomaticos() {
     pae.sostiene = r.sostiene;
     pae.motivo = 'Sostiene: ' + (r.sostiene.length ? r.sostiene.join(', ') : '—') + ' · Puntaje ' + pae.puntaje;
     // NOC y NIC: el mejor por sugerirNocNic() con las palabras del caso + el diagnóstico.
+    // La asociación compara definiciones y características/factores, no solo etiquetas;
+    // el motivo de cada asociación se guarda para mostrarlo en la revisión.
     var sug = sugerirNocNic(pae, 1, casoToks);
     if (sug.noc.length) {
       var noc = sug.noc[0].x;
       pae.nocCodigo = noc.codigo;
       pae.escalaElegida = 0;
+      pae.motivoNoc = motivoAsociacion('NOC', sug.noc[0], d);
+      pae.nocDebil = !!sug.noc[0].debil;
       if (noc.indicadores && noc.indicadores.length) {
         // Primer indicador, Likert inicial 2 y meta 4 (editables; hay que revisarlos).
         pae.indicadores = [{ codigo: noc.indicadores[0].codigo, inicial: 2, meta: 4 }];
@@ -330,6 +338,8 @@ function generarPaesAutomaticos() {
     if (sug.nic.length) {
       var nic = sug.nic[0].x;
       pae.nicCodigo = nic.codigo;
+      pae.motivoNic = motivoAsociacion('NIC', sug.nic[0], d);
+      pae.nicDebil = !!sug.nic[0].debil;
       // Sus 3 primeras actividades, con sistema Orem en "apoyo" por defecto (editable).
       pae.actividades = (nic.actividades || []).slice(0, 3).map(function (a) { return { texto: a, orem: 'apoyo' }; });
     }
@@ -402,37 +412,142 @@ function frasesDelVaciado() {
    sugerencia por palabras clave: NO existe tabla oficial NANDA-NOC-NIC. */
 function solapePalabras(texto, palabras) {
   var toks = new Set(tokens(texto));
+  // prefijoComun(a, b) es true si a y b comparten un prefijo de 7+ letras,
+  // lo que equivale a que sus primeros 7 caracteres sean iguales: un Set de
+  // prefijos de 7 letras lo resuelve en O(1) por palabra en vez de comparar
+  // cada palabra con cada token del texto.
+  var prefijos = new Set();
+  toks.forEach(function (t) { if (t.length >= 7) prefijos.add(t.slice(0, 7)); });
+  function coincide(kw) {
+    if (toks.has(kw)) return true;
+    return kw.length >= 7 && prefijos.has(kw.slice(0, 7));
+  }
   var n = 0, cuales = [];
   palabras.forEach(function (kw) {
-    var hit = false;
-    toks.forEach(function (t) { if (t === kw || prefijoComun(kw, t)) hit = true; });
-    if (hit) { n++; cuales.push(kw); return; }
+    if (coincide(kw)) { n++; cuales.push(kw); return; }
     var exp = EXPANSION[kw];
-    if (exp) exp.tok.forEach(function (v) {
-      toks.forEach(function (t) { if (t === v || prefijoComun(v, t)) hit = true; });
-    });
+    var hit = false;
+    if (exp) exp.tok.forEach(function (v) { if (!hit && coincide(v)) hit = true; });
     if (hit) { n++; cuales.push(kw + ' ~'); }
   });
   return { n: n, cuales: cuales };
 }
+/* Asociación diagnóstico ↔ NOC ↔ NIC por definiciones, no solo por etiquetas.
+   La asociación no es solo por la etiqueta: se comparan las definiciones
+   (diagnóstico ↔ NOC ↔ NIC) y las características definitorias y factores
+   del diagnóstico, para que el NOC y la NIC propuestos tengan sentido con
+   ese diagnóstico y con el caso, no solo coincidan en una palabra suelta.
+   Todo sale de los libros: si la coincidencia es débil, se dice así y el
+   estudiante lo cambia a mano. */
+function listasDiagnostico(d) {
+  function lista(texto) {
+    return tokens(texto).filter(function (t, i, a) { return a.indexOf(t) === i && !STOP.has(t); });
+  }
+  var caracteristicas = []
+    .concat(d.caracteristicas_definitorias || [])
+    .concat(d.factores_relacionados || [])
+    .concat(d.factores_riesgo || [])
+    .concat(d.condiciones_asociadas || [])
+    .join(' ');
+  return {
+    definicion: lista((d.etiqueta || '') + ' ' + (d.definicion || '')),
+    caracteristicas: lista(caracteristicas)
+  };
+}
+// Frases de 2 palabras de un texto (para el bonus de frase exacta).
+function frasesDeTexto(texto) {
+  var toks = tokens(texto), frases = [];
+  for (var i = 0; i < toks.length - 1; i++) {
+    var f = toks[i] + ' ' + toks[i + 1];
+    if (!STOP.has(toks[i]) && !STOP.has(toks[i + 1]) && frases.indexOf(f) === -1) frases.push(f);
+  }
+  return frases;
+}
 function sugerirNocNic(pae, limite, palabrasExtra) {
   var diag = porCodigo.nanda[pae.nandaCodigo];
-  var base = [];
-  if (diag) base = base.concat(tokens(diag.etiqueta + ' ' + (diag.definicion || '')));
   // En modo automático se usan las palabras del caso; en el editor, las palabras activas (chips + texto libre).
-  base = base.concat(palabrasExtra || palabrasClaveActivas());
-  var palabras = base.filter(function (t, i, a) { return a.indexOf(t) === i && !STOP.has(t); });
-  function top(lista, campoTexto) {
-    return lista.map(function (x) {
-      var s = solapePalabras(campoTexto(x), palabras);
-      return { x: x, n: s.n, cuales: s.cuales };
-    }).filter(function (r) { return r.n > 0; })
-      .sort(function (a, b) { return b.n - a.n; }).slice(0, limite || 5);
+  var caso = (palabrasExtra || palabrasClaveActivas()).filter(function (t, i, a) { return a.indexOf(t) === i && !STOP.has(t); });
+  var listas = diag ? listasDiagnostico(diag) : { definicion: [], caracteristicas: [] };
+  var frasesDiag = diag
+    ? frasesDeTexto((diag.definicion || '') + ' ' + (diag.caracteristicas_definitorias || []).join(' '))
+    : [];
+  function puntuar(x) {
+    var texto = x.etiqueta + ' ' + (x.definicion || '');
+    var textoNorm = norm(texto);
+    var sDef = solapePalabras(texto, listas.definicion);
+    var sCar = solapePalabras(texto, listas.caracteristicas);
+    var sCaso = solapePalabras(texto, caso);
+    var frases = frasesDiag.filter(function (f) { return textoNorm.indexOf(f) !== -1; });
+    // La definición del diagnóstico pesa más que sus características, y estas
+    // más que una palabra suelta del caso: así la asociación es conceptual,
+    // no solo «coinciden en una palabra».
+    var puntos = 3 * sDef.n + 2 * sCar.n + 1 * sCaso.n + 5 * frases.length;
+    var cuales = sDef.cuales.concat(sCar.cuales, sCaso.cuales).filter(function (t, i, a) { return a.indexOf(t) === i; });
+    return {
+      x: x, n: puntos, puntos: puntos, cuales: cuales,
+      coincideDiag: sDef.cuales, coincideCaract: sCar.cuales, coincideCaso: sCaso.cuales,
+      frases: frases,
+      // Débil: solo coincide con palabras del caso, no con la definición
+      // ni con las características/factores del diagnóstico.
+      debil: diag ? (sDef.n + sCar.n === 0) : true
+    };
   }
-  return {
-    noc: top(NOC, function (x) { return x.etiqueta + ' ' + (x.definicion || ''); }),
-    nic: top(NIC, function (x) { return x.etiqueta + ' ' + (x.definicion || ''); })
-  };
+  function top(lista) {
+    return lista.map(puntuar).filter(function (r) { return r.puntos > 0; })
+      .sort(function (a, b) {
+        if (b.puntos !== a.puntos) return b.puntos - a.puntos;
+        return (b.coincideDiag.length + b.coincideCaract.length) - (a.coincideDiag.length + a.coincideCaract.length);
+      }).slice(0, limite || 5);
+  }
+  return { noc: top(NOC), nic: top(NIC) };
+}
+/* Motivo de la asociación NOC/NIC en palabras sencillas, para la revisión.
+   Dice qué definición o qué característica conecta el diagnóstico con el
+   NOC/NIC elegido, y avisa cuando la coincidencia es débil. */
+function motivoAsociacion(kind, r, diag) {
+  if (!r) return '';
+  var partes = [];
+  var conDiag = r.coincideDiag.concat(r.coincideCaract).filter(function (t, i, a) { return a.indexOf(t) === i; });
+  if (r.frases.length) partes.push('la frase «' + r.frases.join('», «') + '» aparece en ambas definiciones');
+  if (conDiag.length) partes.push('su definición coincide con el diagnóstico en «' + conDiag.join(', ') + '»');
+  if (r.coincideCaso.length) partes.push('coincide con tu caso en «' + r.coincideCaso.join(', ') + '»');
+  var base = kind + ' ' + r.x.codigo + ' ' + r.x.etiqueta + ': ';
+  if (r.debil) {
+    return base + 'coincidencia débil — ' + (partes.length ? partes.join('; ') + '; pero ' : '') +
+      'no coincide con la definición ni con las características del diagnóstico. Revísalo y cámbialo si no te cuadra.';
+  }
+  return base + 'se eligió porque ' + partes.join('; ') + '.';
+}
+/* Texto corto de la asociación para la lista de sugerencias. */
+function textoAsociacion(r) {
+  var conDiag = r.coincideDiag.concat(r.coincideCaract).filter(function (t, i, a) { return a.indexOf(t) === i; });
+  var partes = [];
+  if (conDiag.length) partes.push('con el diagnóstico en: ' + conDiag.join(', '));
+  if (r.coincideCaso.length) partes.push('con tu caso en: ' + r.coincideCaso.join(', '));
+  if (r.frases.length) partes.push('frase «' + r.frases.join('», «') + '»');
+  var txt = partes.length ? partes.join(' · ') : 'sin coincidencias';
+  if (r.debil) txt += ' (coincidencia débil: solo con tu caso)';
+  return txt;
+}
+/* Recalcula los motivos de asociación del NOC y la NIC actuales contra el
+   diagnóstico actual. Se usa cuando Enrique cambia algo a mano, para que el
+   motivo mostrado nunca quede desactualizado. */
+function actualizarMotivosAsociacion(pae) {
+  var diag = porCodigo.nanda[pae.nandaCodigo];
+  var sug = sugerirNocNic(pae, 100);
+  function buscar(lista, codigo, kind) {
+    if (!codigo) return { motivo: '', debil: false };
+    var r = null;
+    lista.forEach(function (x) { if (x.x.codigo === codigo) r = x; });
+    if (!r) {
+      return { motivo: kind + ' ' + codigo + ': no encontré ninguna palabra que lo conecte con el diagnóstico ni con tu caso. Revísalo y cámbialo si no te cuadra.', debil: true };
+    }
+    return { motivo: motivoAsociacion(kind, r, diag), debil: !!r.debil };
+  }
+  var mNoc = buscar(sug.noc, pae.nocCodigo, 'NOC');
+  pae.motivoNoc = mNoc.motivo; pae.nocDebil = mNoc.debil;
+  var mNic = buscar(sug.nic, pae.nicCodigo, 'NIC');
+  pae.motivoNic = mNic.motivo; pae.nicDebil = mNic.debil;
 }
 
 /* Palabras clave activas ahora mismo (chips marcados + texto libre). */
@@ -606,6 +721,7 @@ function elegirNanda(codigo) {
   if (!d) return;
   pae.nandaCodigo = codigo;
   pae.problema = d.etiqueta;
+  actualizarMotivosAsociacion(pae); // el NOC/NIC que ya tenía se valora contra el nuevo diagnóstico
   guardarPronto(); renderEditorPae(); renderHojas();
   var tarjeta = document.querySelector('#tarjetaNanda');
   if (tarjeta && tarjeta.scrollIntoView) tarjeta.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -634,8 +750,11 @@ function renderEditorPae() {
     res.innerHTML = '<div class="resumen-auto"><h4>Por qué se eligieron estos PAE</h4>' +
       estado.paes.map(function (p, i) {
         var d = nandaResuelto(p);
-        return '<div><strong>PAE ' + (i + 1) + ' — ' + (d ? esc(d.codigo) + ' ' + esc(d.etiqueta) : 'sin diagnóstico') + ':</strong> ' +
+        var lineas = '<div><strong>PAE ' + (i + 1) + ' — ' + (d ? esc(d.codigo) + ' ' + esc(d.etiqueta) : 'sin diagnóstico') + ':</strong> ' +
           (p.motivo ? esc(p.motivo) : 'elegido a mano') + '</div>';
+        if (p.motivoNoc) lineas += '<div class="motivo-asoc' + (p.nocDebil ? ' debil' : '') + '">' + esc(p.motivoNoc) + '</div>';
+        if (p.motivoNic) lineas += '<div class="motivo-asoc' + (p.nicDebil ? ' debil' : '') + '">' + esc(p.motivoNic) + '</div>';
+        return lineas;
       }).join('') +
       '<p class="nota">Orden: primero los que explican más hallazgos de tu caso; en empate, primero los reales, luego los de riesgo y luego los de promoción o síndrome; sin repetir diagnósticos casi iguales. Revisa cada uno y cambia lo que quieras.</p></div>';
   } else {
@@ -703,9 +822,9 @@ function nombreEscala(noc, indice) {
 function renderNoc(pae) {
   var sug = sugerirNocNic(pae, 5);
   $('sugerenciasNoc').innerHTML = sug.noc.length
-    ? '<div class="aviso verde"><strong>Sugeridos por palabras clave</strong> (coincidencia entre tu diagnóstico, tus datos y la etiqueta/definición del resultado). No es una tabla oficial: verifica con el libro NOC y tu docente.<br>' +
+    ? '<div class="aviso verde"><strong>Sugeridos por definición y palabras clave</strong> (coincidencia entre la definición y las características del diagnóstico, tus datos y la etiqueta/definición del resultado). No es una tabla oficial: verifica con el libro NOC y tu docente.<br>' +
       sug.noc.map(function (r) {
-        return '<div style="margin-top:6px"><button type="button" class="btn btn-sec btn-chico" data-elegir-noc="' + esc(r.x.codigo) + '">' + esc(r.x.codigo) + ' ' + esc(r.x.etiqueta) + '</button> <span class="nota">coincide en: ' + esc(r.cuales.join(', ')) + ' · pág. ' + esc(r.x.pagina_libro) + '</span></div>';
+        return '<div style="margin-top:6px"><button type="button" class="btn btn-sec btn-chico" data-elegir-noc="' + esc(r.x.codigo) + '">' + esc(r.x.codigo) + ' ' + esc(r.x.etiqueta) + '</button> <span class="nota">' + esc(textoAsociacion(r)) + ' · pág. ' + esc(r.x.pagina_libro) + '</span></div>';
       }).join('') + '</div>'
     : '';
   $('sugerenciasNoc').querySelectorAll('[data-elegir-noc]').forEach(function (b) {
@@ -730,6 +849,7 @@ function renderNoc(pae) {
       : '<p><strong>Escala:</strong> ' + esc(escalas[0]) + '</p>') +
     '<p><strong>Escala Likert 1–5:</strong> ' + etiquetasEscala(noc, pae.escalaElegida).map(function (e, i) { return (i + 1) + ' ' + esc(e); }).join(' · ') + '</p>' +
     '</div>';
+  if (pae.motivoNoc) $('tarjetaNoc').innerHTML += '<div class="motivo-asoc' + (pae.nocDebil ? ' debil' : '') + '">' + esc(pae.motivoNoc) + '</div>';
   var selEscala = $('selEscala');
   if (selEscala) selEscala.addEventListener('change', function () {
     pae.escalaElegida = Number(selEscala.value); guardarPronto(); renderEditorPae();
@@ -791,6 +911,7 @@ function renderResultadosNoc() {
 function elegirNoc(codigo) {
   var pae = estado.paes[estado.paeActual];
   pae.nocCodigo = codigo; pae.escalaElegida = 0; pae.indicadores = [];
+  actualizarMotivosAsociacion(pae);
   guardarPronto(); renderEditorPae(); renderHojas();
 }
 
@@ -798,9 +919,9 @@ function elegirNoc(codigo) {
 function renderNic(pae) {
   var sug = sugerirNocNic(pae, 5);
   $('sugerenciasNic').innerHTML = sug.nic.length
-    ? '<div class="aviso verde"><strong>Sugeridas por palabras clave</strong> (coincidencia entre tu diagnóstico, tus datos y la etiqueta/definición de la intervención). No es una tabla oficial: verifica con el libro NIC y tu docente.<br>' +
+    ? '<div class="aviso verde"><strong>Sugeridas por definición y palabras clave</strong> (coincidencia entre la definición y las características del diagnóstico, tus datos y la etiqueta/definición de la intervención). No es una tabla oficial: verifica con el libro NIC y tu docente.<br>' +
       sug.nic.map(function (r) {
-        return '<div style="margin-top:6px"><button type="button" class="btn btn-sec btn-chico" data-elegir-nic="' + esc(r.x.codigo) + '">' + esc(r.x.codigo) + ' ' + esc(r.x.etiqueta) + '</button> <span class="nota">coincide en: ' + esc(r.cuales.join(', ')) + ' · pág. ' + esc(r.x.pagina_libro) + '</span></div>';
+        return '<div style="margin-top:6px"><button type="button" class="btn btn-sec btn-chico" data-elegir-nic="' + esc(r.x.codigo) + '">' + esc(r.x.codigo) + ' ' + esc(r.x.etiqueta) + '</button> <span class="nota">' + esc(textoAsociacion(r)) + ' · pág. ' + esc(r.x.pagina_libro) + '</span></div>';
       }).join('') + '</div>'
     : '';
   $('sugerenciasNic').querySelectorAll('[data-elegir-nic]').forEach(function (b) {
@@ -816,6 +937,7 @@ function renderNic(pae) {
   $('tarjetaNic').innerHTML = '<div class="tarjeta"><h4>' + esc(nic.codigo) + ' · ' + esc(nic.etiqueta) + '</h4>' +
     '<p>Dominio ' + nic.dominio_num + ' ' + esc(nic.dominio) + ' · Clase ' + esc(nic.clase) + ' ' + esc(nic.clase_nombre || '') + ' · pág. ' + esc(nic.pagina_libro) + '</p>' +
     '<p>' + esc(nic.definicion || '') + '</p></div>';
+  if (pae.motivoNic) $('tarjetaNic').innerHTML += '<div class="motivo-asoc' + (pae.nicDebil ? ' debil' : '') + '">' + esc(pae.motivoNic) + '</div>';
   var cont = $('actividadesNic');
   var marcadas = new Set(pae.actividades.map(function (a) { return a.texto; }));
   cont.innerHTML = '<h4>Actividades (marca las que vas a hacer y asígnales su sistema Orem)</h4>' +
@@ -892,6 +1014,7 @@ function renderResultadosNic() {
 function elegirNic(codigo) {
   var pae = estado.paes[estado.paeActual];
   pae.nicCodigo = codigo; pae.actividades = [];
+  actualizarMotivosAsociacion(pae);
   guardarPronto(); renderEditorPae(); renderHojas();
 }
 
